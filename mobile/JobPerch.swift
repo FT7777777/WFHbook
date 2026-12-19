@@ -283,13 +283,26 @@ private struct MobileHome: View {
                     Section(group.title) {
                         ForEach(group.items) { item in
                             NavigationLink(value: item) {
-                                Label {
-                                    Text(item.navigationTitle).fontWeight(section == item ? .semibold : .regular)
-                                } icon: {
-                                    Image(systemName: item.icon).foregroundStyle(.white)
-                                        .frame(width: 30, height: 30)
-                                        .background(item.navigationBadgeFill(scheme: activeScheme), in: RoundedRectangle(cornerRadius: 8))
+                                HStack(spacing: 10) {
+                                    Label {
+                                        Text(item.navigationTitle).fontWeight(section == item ? .semibold : .regular)
+                                    } icon: {
+                                        Image(systemName: item.icon).foregroundStyle(.white)
+                                            .frame(width: 30, height: 30)
+                                            .background(item.navigationBadgeFill(scheme: activeScheme),
+                                                        in: RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    if section == item && activeScheme == .light {
+                                        Spacer(minLength: 4)
+                                        Image(systemName: "checkmark").font(.caption.bold())
+                                            .foregroundStyle(item.lightNavigationSelectionColor)
+                                            .accessibilityHidden(true)
+                                    }
                                 }
+                                .padding(.horizontal, 4)
+                                .background(section == item && activeScheme == .light
+                                            ? item.lightNavigationSelectionColor.opacity(0.09) : .clear,
+                                            in: RoundedRectangle(cornerRadius: 8))
                             }.badge(count(item))
                                 .accessibilityAddTraits(section == item ? .isSelected : [])
                         }
@@ -2217,17 +2230,24 @@ private struct ApplicationSteps: View {
 
 
 private struct MobileJobActionStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var scheme
     var external = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let color = external ? Color(red: 0.43, green: 0.22, blue: 0.70) : Color(red: 0.04, green: 0.34, blue: 0.72)
-        return configuration.label
+        configuration.label
             .labelStyle(.titleAndIcon).font(.headline)
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(color.gradient, in: RoundedRectangle(cornerRadius: 12))
+            .background(perchApplicationActionFill(external: external, scheme: scheme),
+                        in: RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                if configuration.isPressed && scheme == .light {
+                    RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.75), lineWidth: 2)
+                        .allowsHitTesting(false)
+                }
+            }
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.72 : 1)
+            .opacity(configuration.isPressed && scheme == .dark ? 0.72 : 1)
     }
 }

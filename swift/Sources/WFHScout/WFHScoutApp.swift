@@ -168,15 +168,26 @@ struct SidebarRow: View {
     var body: some View {
         let f: CGFloat = TextScale.factor
         let side: CGFloat = 30 * f
+        let selected = model.page.sidebarParent == item
         HStack(spacing: 12) {
             Image(systemName: item.icon)
                 .font(.system(size: 15 * f, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
                 .background(item.navigationBadgeFill(scheme: scheme), in: RoundedRectangle(cornerRadius: 8 * f))
-            Text(item.navigationTitle).font(.sTitle3.weight(model.page.sidebarParent == item ? .semibold : .medium))
+            Text(item.navigationTitle).font(.sTitle3.weight(selected ? .semibold : .medium))
+            if selected && scheme == .light {
+                Spacer(minLength: 4)
+                Image(systemName: "checkmark").font(.caption.bold())
+                    .foregroundStyle(item.lightNavigationSelectionColor)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, 5)
+        .padding(.horizontal, 4)
+        .background(selected && scheme == .light ? item.lightNavigationSelectionColor.opacity(0.09) : .clear,
+                    in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

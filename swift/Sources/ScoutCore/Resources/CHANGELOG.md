@@ -2,6 +2,10 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.188 — Dec 19, 2026
+- Give sidebar sections distinct two-tone colors and show a tinted row and checkmark for the selected section in Light mode.
+- Make Search brighter while honoring the selected accent. Distinguish Apply in cobalt and External Browser in violet. Paper White reading surfaces and dark body text stay unchanged.
+
 ## 2.5.187 — Dec 19, 2026
 - Make the default Light backdrop paper white, with dark reading text and clearer secondary details on Mac, iPhone and iPad. Keep colorful navigation, job badges, buttons and highlights. Custom backdrops and Dark mode remain available.
 

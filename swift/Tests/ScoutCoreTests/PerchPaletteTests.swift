@@ -40,7 +40,10 @@ final class PerchPaletteTests: XCTestCase {
     func testLightNavigationIconsClearFourPointFiveToOne() {
         for group in PerchPage.groups {
             for item in group.items {
-                XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, item.lightNavigationBadgeRGB), 4.5, item.rawValue)
+                XCTAssertEqual(item.lightNavigationBadgeStops.count, 2)
+                for stop in item.lightNavigationBadgeStops {
+                    XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, stop), 4.5, item.rawValue)
+                }
             }
         }
     }
@@ -69,6 +72,17 @@ final class PerchPaletteTests: XCTestCase {
         XCTAssertTrue(perchUsesBookPaper("soft"))
         XCTAssertFalse(perchUsesBookPaper("deep"))
         XCTAssertFalse(perchUsesBookPaper("midnight"))
+    }
+
+    func testWhiteSearchAndApplicationLabelsClearFourPointFiveToOne() {
+        for accent in perchAccentOptions {
+            XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, perchLightActionAccentRGB(accent)), 4.5, accent)
+        }
+        for external in [false, true] {
+            for stop in perchLightApplicationStops(external: external) {
+                XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, stop), 4.5)
+            }
+        }
     }
 
     private func contrast(_ first: UInt32, _ second: UInt32) -> Double {

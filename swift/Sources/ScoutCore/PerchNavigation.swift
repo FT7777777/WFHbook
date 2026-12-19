@@ -61,6 +61,65 @@ public func perchProminentAccent(_ name: String, scheme: ColorScheme) -> Color {
     return appAccent(name, scheme: scheme)
 }
 
+struct PerchResultFilterPalette {
+    let ink: UInt32
+    let fill: UInt32
+    let outline: UInt32
+
+    static func colors(active: Bool, dark: Bool) -> Self {
+        switch (active, dark) {
+        case (false, false): return Self(ink: 0x344844, fill: 0xF8FBFA, outline: 0x647F76)
+        case (true, false): return Self(ink: 0x00564A, fill: 0xD9F3EB, outline: 0x2A7564)
+        case (false, true): return Self(ink: 0xD5E6E2, fill: 0x172320, outline: 0x728981)
+        case (true, true): return Self(ink: 0xA7F0DC, fill: 0x214C43, outline: 0x70BFA7)
+        }
+    }
+}
+
+/// The outline separates the filter from a card; symbol and weight changes
+/// make the active state recognizable without having to distinguish colors.
+public struct PerchResultFilterLabel: View {
+    private let title: String
+    private let active: Bool
+
+    public init(_ title: String, active: Bool) {
+        self.title = title
+        self.active = active
+    }
+
+    public var body: some View {
+        Label(title, systemImage: active
+              ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            .fontWeight(active ? .semibold : .regular)
+            .perchResultFilterSurface(active: active)
+    }
+}
+
+public extension View {
+    func perchResultFilterSurface(active: Bool) -> some View {
+        modifier(PerchResultFilterSurface(active: active))
+    }
+}
+
+private struct PerchResultFilterSurface: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        let colors = PerchResultFilterPalette.colors(active: active, dark: scheme == .dark)
+        content
+            .foregroundStyle(PerchBrand.color(colors.ink))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(PerchBrand.color(colors.fill), in: Capsule())
+            .overlay {
+                Capsule()
+                    .strokeBorder(PerchBrand.color(colors.outline), lineWidth: active ? 1.5 : 1)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
 public struct PerchNewListingBadge: View {
     @Environment(\.colorScheme) private var scheme
     private let font: Font

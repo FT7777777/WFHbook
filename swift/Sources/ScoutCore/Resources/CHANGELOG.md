@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.186 — Dec 19, 2026
+- Improve contrast and make active job-result filters easier to spot on Mac, iPhone and iPad. The Filters control has a stronger outline and a filled icon when filters are active. On Mac, active filter chips are also outlined and named for VoiceOver. Your appearance preference is unchanged.
+
 ## 2.5.185 — Dec 19, 2026
 - Restore reviewed browser autofill on iPhone and iPad. Open Apply with saved contact details, preview and select the fields, and fill without submitting. Draft answers stay with the application that opened them.
 - On Mac, iPhone and iPad, recognize more application field names and notify interactive forms when a reviewed field changes. Skip filled, sensitive, replaced and changed fields. Site compatibility varies.

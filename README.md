@@ -54,7 +54,7 @@ Browser suggestions favor adjacent words in job links such as `customer-support`
 
 JobPerch searches employer career pages and job boards, compares openings with your résumé, and keeps your shortlist and application history on your device. No JobPerch account, subscription or ads.
 
-JobPerch opens in Light when no appearance choice is saved. Existing Light, Dark and System choices are preserved. Light mode uses stronger navigation icon contrast and clearer Mac cards. Choose a different accent or appearance in Settings.
+JobPerch opens in Light when no appearance choice is saved. Existing Light, Dark and System choices are preserved. Light mode uses stronger navigation icon contrast and clearer Mac cards. The job-results Filters button uses a clearer active state, and removable filter chips on Mac have stronger outlines. Choose a different accent or appearance in Settings.
 
 ## Install
 

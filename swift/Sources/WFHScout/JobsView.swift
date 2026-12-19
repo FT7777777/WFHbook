@@ -991,8 +991,10 @@ struct FilterBar: View {
                 } label: { Image(systemName: "arrow.up.arrow.down") }
                     .fixedSize().accessibilityLabel("Sort, group and quick filters").help("Sort, group and quick filters")
                 Button { showFilters.toggle() } label: {
-                    Label(active.isEmpty ? "Filters" : "Filters (\(active.count))", systemImage: "line.3.horizontal.decrease.circle")
+                    PerchResultFilterLabel(active.isEmpty ? "Filters" : "Filters (\(active.count))", active: !active.isEmpty)
                 }
+                .buttonStyle(.plain)
+                .accessibilityValue(active.isEmpty ? "No filters active" : "\(active.count) active")
                 .popover(isPresented: $showFilters, arrowEdge: .bottom) { FiltersPopover().environment(model) }
                 Button(action: startApplying) { Label("Apply mode", systemImage: "play.rectangle.fill") }
                     .buttonStyle(.borderedProminent).disabled(count == 0)
@@ -1004,9 +1006,12 @@ struct FilterBar: View {
                             ForEach(active, id: \.label) { chip in
                                 Button { update(chip.clear) } label: {
                                     HStack(spacing: 4) { Text(chip.label); Image(systemName: "xmark.circle.fill") }
-                                        .font(.sCaption).padding(.horizontal, 8).padding(.vertical, 3)
-                                        .background(Color.accentColor.opacity(0.15), in: Capsule())
-                                }.buttonStyle(.plain).help("Remove this filter")
+                                        .font(.sCaption)
+                                        .perchResultFilterSurface(active: true)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Remove filter: " + chip.label)
+                                .help("Remove this filter")
                             }
                         }
                     }

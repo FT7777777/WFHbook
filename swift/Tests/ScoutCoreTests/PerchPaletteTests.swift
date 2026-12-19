@@ -45,6 +45,21 @@ final class PerchPaletteTests: XCTestCase {
         }
     }
 
+    func testResultFilterTextAndOutlinesContrastWithTheirSurfaces() {
+        for dark in [false, true] {
+            let idle = PerchResultFilterPalette.colors(active: false, dark: dark)
+            let active = PerchResultFilterPalette.colors(active: true, dark: dark)
+            XCTAssertNotEqual(idle.fill, active.fill)
+            XCTAssertNotEqual(idle.outline, active.outline)
+            for palette in [idle, active] {
+                XCTAssertGreaterThanOrEqual(contrast(palette.ink, palette.fill), 4.5)
+                XCTAssertGreaterThanOrEqual(contrast(palette.outline, palette.fill), 3)
+                let card: UInt32 = dark ? 0x172320 : 0xFFFFFF
+                XCTAssertGreaterThanOrEqual(contrast(palette.outline, card), 3)
+            }
+        }
+    }
+
     private func contrast(_ first: UInt32, _ second: UInt32) -> Double {
         let one = luminance(first), two = luminance(second)
         return (max(one, two) + 0.05) / (min(one, two) + 0.05)

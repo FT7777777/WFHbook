@@ -1000,8 +1000,11 @@ private struct JobsPage: View {
                 Button("Search options") { showingOptions = true }
             }
         } label: {
-            Label(minimum > 0 ? "\(minimum)%+" : "Filters", systemImage: refined || order != .original ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            PerchResultFilterLabel(minimum > 0 ? "\(minimum)%+" : "Filters", active: refined || order != .original)
                 .frame(minHeight: 44)
+                .contentShape(Rectangle())
+                .accessibilityLabel("Result filters")
+                .accessibilityValue(minimum > 0 ? "Minimum match \(minimum) percent" : (refined ? "Filters active" : (order != .original ? "Custom sort" : "No filters active")))
         }
     }
 

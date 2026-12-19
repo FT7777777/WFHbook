@@ -1905,12 +1905,12 @@ struct AsksSection: View {
 
 
 struct JobActionStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var scheme
     var external = false
     var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let color = external ? Color(red: 0.43, green: 0.22, blue: 0.70) : Color(red: 0.04, green: 0.34, blue: 0.72)
-        return configuration.label
+        configuration.label
             .labelStyle(.titleAndIcon)
             .font(.system(size: (compact ? 13 : 15) * TextScale.factor, weight: .semibold))
             .lineLimit(1).minimumScaleFactor(0.75)
@@ -1918,8 +1918,15 @@ struct JobActionStyle: ButtonStyle {
             .padding(.horizontal, 6)
             .frame(maxWidth: compact ? .infinity : nil)
             .frame(width: compact ? nil : 174 * TextScale.factor, height: (compact ? 36 : 42) * TextScale.factor)
-            .background(color.gradient, in: RoundedRectangle(cornerRadius: 9))
+            .background(perchApplicationActionFill(external: external, scheme: scheme),
+                        in: RoundedRectangle(cornerRadius: 9))
+            .overlay {
+                if configuration.isPressed && scheme == .light {
+                    RoundedRectangle(cornerRadius: 9).strokeBorder(.white.opacity(0.75), lineWidth: 2)
+                        .allowsHitTesting(false)
+                }
+            }
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.72 : 1)
+            .opacity(configuration.isPressed && scheme == .dark ? 0.72 : 1)
     }
 }

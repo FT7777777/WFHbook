@@ -8,7 +8,7 @@ The same 67 occupational job types and 112 grouped search presets and role-first
 
 Each device remembers its last tab across launches and updates. Disable this in Settings → Appearance for a fixed start page.
 
-Light is used when no appearance choice is saved. Saved Light, Dark and System choices stay in place. Paper white gives job lists and details a white surface with dark text while preserving colorful controls. You can choose a different backdrop in Appearance. The evergreen accent adapts to the current appearance, and Settings still lets you choose a different accent. Job-results filters use stronger outlines and clearer active states.
+Light is used when no appearance choice is saved. Saved Light, Dark and System choices stay in place. Paper white gives job lists and details a white surface with dark text while preserving colorful controls. Sidebar colors identify sections, with a checkmark on the active section. Search uses your accent, and Apply and External Browser have distinct colors. You can choose a different backdrop in Appearance. The evergreen accent adapts to the current appearance, and Settings still lets you choose a different accent. Job-results filters use stronger outlines and clearer active states.
 
 Open a job with **Apply** to preview and fill saved contact details in the JobPerch browser, or open **Cover note and answers** to include drafts for that job. Safari and external browser choices are respected; press and hold Apply for **Open with JobPerch autofill**. Always review the selected fields. JobPerch never submits the form. Re-paste a saved résumé to apply improved recognition of dated role headings.
 

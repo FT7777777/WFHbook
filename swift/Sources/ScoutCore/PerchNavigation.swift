@@ -117,7 +117,32 @@ public func perchProminentAccent(_ name: String, scheme: ColorScheme) -> Color {
     if name == "ocean" || !perchAccentOptions.contains(name) {
         return PerchBrand.color(scheme == .dark ? PerchBrand.darkFill : PerchBrand.lightFill)
     }
-    return appAccent(name, scheme: scheme)
+    return scheme == .light ? PerchBrand.color(perchLightActionAccentRGB(name)) : appAccent(name, scheme: scheme)
+}
+
+func perchLightActionAccentRGB(_ name: String) -> UInt32 {
+    switch name {
+    case "blue": return 0x225CB9
+    case "teal": return 0x126A56
+    case "green": return 0x367336
+    case "mint": return 0x086F59
+    case "cyan": return 0x196579
+    case "indigo": return 0x4F51A0
+    default: return PerchBrand.lightFill
+    }
+}
+
+func perchLightApplicationStops(external: Bool) -> [UInt32] {
+    external ? [0x7449B3, 0x503082] : [0x1369AB, 0x124579]
+}
+
+public func perchApplicationActionFill(external: Bool, scheme: ColorScheme) -> AnyShapeStyle {
+    if scheme == .dark {
+        let color = external ? Color(red: 0.43, green: 0.22, blue: 0.70) : Color(red: 0.04, green: 0.34, blue: 0.72)
+        return AnyShapeStyle(color.gradient)
+    }
+    return AnyShapeStyle(LinearGradient(colors: perchLightApplicationStops(external: external).map(PerchBrand.color),
+                                        startPoint: .topLeading, endPoint: .bottomTrailing))
 }
 
 struct PerchResultFilterPalette {
@@ -197,25 +222,30 @@ public struct PerchNewListingBadge: View {
 }
 
 public extension PerchPage {
-    internal var lightNavigationBadgeRGB: UInt32 {
+    internal var lightNavigationBadgeStops: [UInt32] {
         switch self {
-        case .today: return 0x955011
-        case .jobs: return 0x205F97
-        case .saved: return 0x00665D
-        case .sites: return 0x176471
-        case .companies: return 0x4B4E91
-        case .add: return 0x316451
-        case .applied: return 0x3B672F
-        case .achievements: return 0x775916
-        case .history: return 0x925018
-        case .check: return 0x963E6B
+        case .today: return [0xAD4519, 0x7C2B11]
+        case .jobs: return [0x225CB9, 0x153A78]
+        case .saved: return [0x008071, 0x00544B]
+        case .sites: return [0x176D88, 0x104D62]
+        case .companies: return [0x6652A2, 0x483471]
+        case .add: return [0x62771D, 0x435609]
+        case .applied: return [0x367336, 0x254F29]
+        case .achievements: return [0x876010, 0x654806]
+        case .history: return [0xA23946, 0x762332]
+        case .check: return [0xA33B83, 0x762253]
         }
     }
 
-    /// White icon marks retain contrast on light surfaces across all platforms.
+    /// White icon marks retain contrast at both gradient endpoints.
     func navigationBadgeFill(scheme: ColorScheme) -> AnyShapeStyle {
         if scheme == .dark { return AnyShapeStyle(color.gradient) }
-        return AnyShapeStyle(PerchBrand.color(lightNavigationBadgeRGB))
+        return AnyShapeStyle(LinearGradient(colors: lightNavigationBadgeStops.map(PerchBrand.color),
+                                            startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    var lightNavigationSelectionColor: Color {
+        PerchBrand.color(lightNavigationBadgeStops[0])
     }
 
     /// Each page's feature color.

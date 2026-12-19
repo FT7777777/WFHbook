@@ -30,6 +30,8 @@ The larger **Apply** button uses a pencil icon. The larger arrow button opens th
 
 **Combine pinned searches** on Mac, iPhone and iPad. In Search shortcuts, choose **Add a pinned search to current filters** to refine live or saved results. For example, add `has:pay posted:7d` to `title:claims has:pay` to keep the role and add only the date filter. Direct opposites such as `has:pay` and `-has:pay` disable the combination. Use **Restore previous search** to undo it.
 
+Résumé matching counts repeated two-tool alternatives such as “Excel or Salesforce” once, even when the posting reverses the order. The strongest requirement applies. A passed application deadline removes listing-signal credit from the star rating without changing résumé fit.
+
 Look for the larger **Find Remote Jobs** button. Job cards pair a blue **Apply** pencil with a purple **External Browser** arrow. Both buttons have the same size.
 
 Type `site:example.com engineer` in the browser address bar to narrow local bookmark and history suggestions to that domain and its subdomains. Use `site:example.com` alone to browse that site’s suggestions. A domain in a page title or path won’t count.

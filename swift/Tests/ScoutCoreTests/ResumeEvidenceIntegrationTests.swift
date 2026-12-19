@@ -26,3 +26,36 @@ final class ResumeEvidenceIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(matchJob(job, profile).percent, required.percent)
     }
 }
+
+extension ResumeEvidenceIntegrationTests {
+    func testRepeatedAlternativesKeepStrongestRequirementOnce() {
+        var job = Job(id: "choice", title: "Assistant", company: "Example")
+        job.skills = ["Excel", "Salesforce"]
+        job.asks = ["Required: Excel or Salesforce"]
+        var profile = ResumeProfile()
+        profile.skills = ["Excel"]
+        let single = matchJob(job, profile)
+        XCTAssertTrue(single.good.contains { $0.contains("through Excel") })
+        job.asks = ["Preferred: Excel or Salesforce", "Required: Salesforce or Excel", "Excel or Salesforce"]
+        let repeated = matchJob(job, profile)
+        XCTAssertEqual(repeated.percent, single.percent)
+        XCTAssertEqual(repeated.gaps, single.gaps)
+        XCTAssertEqual(repeated.good, single.good)
+        profile.skills = []
+        XCTAssertTrue(matchJob(job, profile).gaps.contains { $0.contains("Stated required skills") })
+    }
+
+    func testExpiredPostingLosesListingCreditWithoutChangingResumeFit() throws {
+        let now = Date()
+        var job = Job(id: "closed", title: "Assistant", company: "Example")
+        job.closes = now.addingTimeInterval(60)
+        let fit = matchJob(job, ResumeProfile()).percent
+        let open = try XCTUnwrap(starParts(job, direct: true, now: now).first { $0.name == "Listing signals" })
+        job.closes = now.addingTimeInterval(-60)
+        let expired = try XCTUnwrap(starParts(job, direct: true, now: now).first { $0.name == "Listing signals" })
+        XCTAssertGreaterThan(open.points, expired.points)
+        XCTAssertEqual(expired.points, 0)
+        XCTAssertTrue(expired.bad.contains { $0.contains("deadline") })
+        XCTAssertEqual(matchJob(job, ResumeProfile()).percent, fit)
+    }
+}

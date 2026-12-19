@@ -2,6 +2,31 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.184 — Dec 19, 2026
+- Make Find Remote Jobs and page headers larger. Match the sizes of Apply and External Browser with distinct colors, icons and labels.
+- Filter local browser suggestions by website. Type site:example.com with optional job keywords to search that domain and its subdomains.
+
+## 2.5.183 — Dec 19, 2026
+- Enlarge the external browser arrow and its click or tap target.
+- Give Apply a larger button with a pencil icon so it stands apart from the external browser arrow.
+- Enlarge page headings slightly and give Find Remote Jobs a larger click or tap target.
+- Combine pinned searches with live or saved results. See how many pins you have used, skip repeated filters and prevent direct opposites.
+- Rank adjacent words in job links above scattered matches and skip text processing when the browser address query is blank.
+- Earn three shortlist badges for reviewing saved searches and saving jobs on Mac, iPhone and iPad.
+
+## 2.5.182 — Dec 19, 2026
+- Choose individual answers in the autofill preview on Mac, iPhone and iPad. Fill multiline answers, cover notes and numeric years of experience.
+- Skip changed or replaced fields and recheck dropdown choices before filling. Applications stay under your control.
+
+## 2.5.181 — Dec 19, 2026
+- Recheck field visibility, sensitive labels and the displayed label immediately before filling a reviewed application form. Skip fields that changed after preview, even when the page address did not change.
+- Report when fields became hidden or changed between preview and fill.
+
+## 2.5.180 — Dec 19, 2026
+- When all 50 saved-search pins are used, offer an explicit option to replace the oldest. Reusing an existing pin moves it to the top without removing another query.
+- Reviewed browser autofill skips fields hidden visually or from assistive technology, so only visible, empty fields are offered for review; existing sensitive-field and ambiguous-choice safeguards remain.
+- Keep the saved-search behavior shared across Mac, iPhone and iPad, with regression coverage for the replacement policy.
+
 ## 2.5.177 — Dec 19, 2026
 - Remove pull-to-search gestures and their settings from Mac, iPhone and iPad.
 - Keep repeat searches available through the Jobs search button and the ⌘R shortcut on Mac.

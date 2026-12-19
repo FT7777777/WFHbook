@@ -27,13 +27,21 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
     func normalized(_ input: String) -> String {
         input.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
     }
-    let terms = query.split(whereSeparator: \.isWhitespace).map { normalized(String($0)) }
+    let tokens = query.split(whereSeparator: \.isWhitespace).map { normalized(String($0)) }
+    // Scope local matches to a DNS label boundary, never a path or title.
+    let domains = tokens.filter { $0.hasPrefix("site:") }.map { String($0.dropFirst(5)) }
+    guard domains.allSatisfy({ !$0.isEmpty && !$0.hasPrefix(".") && !$0.hasSuffix(".") }) else { return [] }
+    let terms = tokens.filter { !$0.hasPrefix("site:") }
     let cutoff = now.addingTimeInterval(-90 * 86_400)
     let phrase = terms.joined(separator: " ")
     // Parse and fold each eligible address once. Include decoded path
     // components in relevance, so a matching career-page path can rank first.
     func relevance(_ address: String, title: String?, validated: Bool = false) -> Int? {
         guard let url = URL(string: address), validated || browserHistoryAddress(url) == address else { return nil }
+        if !domains.isEmpty {
+            guard let hostname = url.host?.lowercased(),
+                  domains.allSatisfy({ hostname == $0 || hostname.hasSuffix("." + $0) }) else { return nil }
+        }
         guard !phrase.isEmpty else { return 0 }
         let full = normalized(address.removingPercentEncoding ?? address)
         let host = normalized(url.host ?? "")

@@ -2,6 +2,19 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserAddressSuggestionTests: XCTestCase {
+    func testSiteScopeUsesOnlyHostLabels() {
+        let now = Date()
+        let history = ["notexample.com", "example.com.evil.org", "jobs.example.com", "example.com"]
+            .map { BrowserHistoryEntry(url: "https://\($0)/example.com/engineer", visited: now) }
+        func results(_ query: String) -> Set<String> {
+            Set(browserAddressSuggestions(query: query, bookmarks: [], history: history, now: now).map(\.url))
+        }
+        XCTAssertEqual(results("engineer SITE:Example.com"), Set(history.suffix(2).map(\.url)))
+        XCTAssertEqual(results("site:jobs.example.com"), [history[2].url])
+        XCTAssertTrue(results("site:").isEmpty)
+        XCTAssertTrue(results("site:example.com designer").isEmpty)
+    }
+
     func testJobSlugPhraseRanksAboveScatteredWords() {
         let now = Date()
         let phrase = BrowserHistoryEntry(url: "https://example.com/jobs/customer-support", visited: now.addingTimeInterval(-60))

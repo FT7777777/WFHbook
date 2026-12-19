@@ -317,8 +317,8 @@ private struct MobileHome: View {
                                 let item = section ?? .today
                                 HStack(spacing: 8) {
                                     Image(systemName: item.icon).foregroundStyle(.white)
-                                        .frame(width: 30, height: 30).background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
-                                    Text(item.navigationTitle).font(.title3.bold())
+                                        .frame(width: 34, height: 34).background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
+                                    Text(item.navigationTitle).font(.title2.bold())
                                         .lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
                                         .accessibilityAddTraits(.isHeader)
                                     if width == .regular {
@@ -833,28 +833,35 @@ private struct MobileJobCard: View {
                     }.font(.caption)
                 }
             }
-            HStack(spacing: 12) {
+            VStack(spacing: 8) {
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
-                    MobileApplicationLink("Apply", url: url, isApply: true)
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                    VStack(spacing: 8) {
+                        MobileApplicationLink("Apply", url: url, isApply: true)
+                            .buttonStyle(MobileJobActionStyle())
+                        Link(destination: url) {
+                            Label("External Browser", systemImage: "arrow.up.right.square")
+                        }.buttonStyle(MobileJobActionStyle(external: true))
+                         .accessibilityLabel("Open in external browser")
+                    }
                 }
-                Spacer()
-                Group {
-                    Button { model.toggleSave(job) } label: { Label(saved ? "Unsave" : "Save", systemImage: saved ? "bookmark.fill" : "bookmark") }
-                    Button {
-                        if compared { model.comparison.removeAll { $0.id == job.id } }
-                        else if model.comparison.count < 3 { model.comparison.append(job) }
-                    } label: { Label(compared ? "Remove from comparison" : "Compare", systemImage: compared ? "checkmark.circle.fill" : "plus.circle") }
-                    .disabled(!compared && model.comparison.count >= 3)
-                    Button {
-                        let name = job.company.trimmingCharacters(in: .whitespaces).lowercased()
-                        model.change { state in
-                            if favorite { state.favoriteCompanies.removeAll { $0 == name } }
-                            else { state.favoriteCompanies.append(name); state.bump(Counter.favorited) }
-                        }
-                    } label: { Label(favorite ? "Unfavorite company" : "Favorite company", systemImage: favorite ? "heart.fill" : "heart") }
-                }.labelStyle(.iconOnly).frame(minWidth: 36, minHeight: 44)
-            }.buttonStyle(.borderless)
+                HStack(spacing: 20) {
+                    Group {
+                        Button { model.toggleSave(job) } label: { Label(saved ? "Unsave" : "Save", systemImage: saved ? "bookmark.fill" : "bookmark") }
+                        Button {
+                            if compared { model.comparison.removeAll { $0.id == job.id } }
+                            else if model.comparison.count < 3 { model.comparison.append(job) }
+                        } label: { Label(compared ? "Remove from comparison" : "Compare", systemImage: compared ? "checkmark.circle.fill" : "plus.circle") }
+                        .disabled(!compared && model.comparison.count >= 3)
+                        Button {
+                            let name = job.company.trimmingCharacters(in: .whitespaces).lowercased()
+                            model.change { state in
+                                if favorite { state.favoriteCompanies.removeAll { $0 == name } }
+                                else { state.favoriteCompanies.append(name); state.bump(Counter.favorited) }
+                            }
+                        } label: { Label(favorite ? "Unfavorite company" : "Favorite company", systemImage: favorite ? "heart.fill" : "heart") }
+                    }.labelStyle(.iconOnly).frame(minWidth: 36, minHeight: 44)
+                }.buttonStyle(.borderless)
+            }
         }
         .padding(settings.compactRows ? 8 : 12)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
@@ -1012,8 +1019,8 @@ private struct JobsPage: View {
                 HStack(spacing: 8) {
                     if history == nil {
                         Button { model.search(model.store.settings) } label: {
-                            Text(model.state.settings.searchButtonTitle).font(.headline).lineLimit(2)
-                                .minimumScaleFactor(0.85).frame(minHeight: 28)
+                            Label(model.state.settings.searchButtonTitle, systemImage: "magnifyingglass").font(.title3.bold()).lineLimit(2)
+                                .minimumScaleFactor(0.85).frame(maxWidth: .infinity, minHeight: 42)
                         }.buttonStyle(.borderedProminent).controlSize(.large)
                             .tint(perchProminentAccent(model.state.settings.accent, scheme: scheme))
                         Button { showingOptions = true } label: { Label("Search options", systemImage: "slider.horizontal.3") }.labelStyle(.iconOnly).buttonStyle(.borderless)
@@ -1363,12 +1370,15 @@ private struct JobPage: View {
                     Label(job.scope, systemImage: "map").font(.subheadline)
                 }
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
-                    MobileApplicationLink("Apply · \(job.company) · \(url.host ?? job.company)", url: url, isApply: true)
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                    Text("\(job.company) · \(url.host ?? job.company)").font(.subheadline).foregroundStyle(.secondary)
+                VStack(spacing: 8) {
+                    MobileApplicationLink("Apply", url: url, isApply: true)
+                        .buttonStyle(MobileJobActionStyle())
                     Link(destination: url) {
-                        Label("Open in external browser", systemImage: "arrow.up.right.square")
-                            .font(.headline).imageScale(.large).frame(minHeight: 30)
-                    }.buttonStyle(.bordered).controlSize(.large)
+                        Label("External Browser", systemImage: "arrow.up.right.square")
+                    }.buttonStyle(MobileJobActionStyle(external: true))
+                     .accessibilityLabel("Open in external browser")
+                }
                 } else {
                     Text("No supported HTTPS link available.").foregroundStyle(.secondary)
                 }
@@ -2182,5 +2192,22 @@ private struct ApplicationSteps: View {
                     else { feedback = "Could not reset progress." }
                 }
             }
+    }
+}
+
+
+private struct MobileJobActionStyle: ButtonStyle {
+    var external = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let color = external ? Color(red: 0.43, green: 0.22, blue: 0.70) : Color(red: 0.04, green: 0.34, blue: 0.72)
+        return configuration.label
+            .labelStyle(.titleAndIcon).font(.headline)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(color.gradient, in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.72 : 1)
     }
 }

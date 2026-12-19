@@ -1,7 +1,7 @@
 {
- "version": "2.5.186",
- "notes": "Improve contrast and make active job-result filters easier to spot on Mac, iPhone and iPad. The Filters control has a stronger outline and a filled icon when filters are active. On Mac, active filter chips are also outlined and named for VoiceOver. Your appearance preference is unchanged.",
+ "version": "2.5.187",
+ "notes": "Make the default Light backdrop paper white, with dark reading text and clearer secondary details on Mac, iPhone and iPad. Keep colorful navigation, job badges, buttons and highlights. Custom backdrops and Dark mode remain available.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "cc504a21314c6d86c80e590ebea33191008c7aa6ce6e8627a49ea14b9690dd05",
+ "sha256": "910b23ea6e9b7fe18afa5c3d466803f504b78a4cbcb63bab590747edff9f34a8",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }

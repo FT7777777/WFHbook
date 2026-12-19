@@ -59,3 +59,33 @@ extension ResumeEvidenceIntegrationTests {
         XCTAssertEqual(matchJob(job, ResumeProfile()).percent, fit)
     }
 }
+
+extension ResumeEvidenceIntegrationTests {
+    func testStructuredResumeDatesAndCommaTitleImproveRelevantMatch() throws {
+        let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-19T12:00:00Z"))
+        let title = "Advisor II, Customer Service"
+        let category = try XCTUnwrap(categorize(title, includeSenior: true))
+        let employer = "Example Financial Services Cooperative Customer Operations Center"
+        let profile = resumeProfile("Experience\n\(title) | \(employer) | 07/16/2021–07/14/2024 | Remote", now: now)
+        XCTAssertEqual(profile.categories, [category])
+        XCTAssertTrue(profile.roleTitleTerms?.contains(["customer", "service"]) == true)
+        XCTAssertEqual(profile.years, 2, "A role a few days short of three years must not receive three years of credit")
+        XCTAssertEqual(profile.datedRoleYears?[category], 2)
+        var job = Job(id: "structured-resume", title: "Customer Service Representative", company: "Example")
+        job.category = category
+        job.reqs.experience = ["2 years"]
+        let match = matchJob(job, profile)
+        XCTAssertTrue(match.good.contains { $0.contains("Dated roles in this occupation cover") })
+        XCTAssertGreaterThan(match.percent, matchJob(job, ResumeProfile()).percent)
+    }
+
+    func testProjectHeadingsDoNotInflateDatedEmployment() throws {
+        let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-19T12:00:00Z"))
+        let title = "Customer Service Representative"
+        let category = try XCTUnwrap(categorize(title, includeSenior: true))
+        let base = "Experience\n\(title) | Example | 02/2023–03/2024"
+        let profile = resumeProfile(base + "\nIndependent Projects | Software\nCustomer Service Advisor | Volunteer Project | 2010–Present", now: now)
+        XCTAssertEqual(profile, resumeProfile(base, now: now))
+        XCTAssertEqual(profile.datedRoleYears?[category], 1)
+    }
+}

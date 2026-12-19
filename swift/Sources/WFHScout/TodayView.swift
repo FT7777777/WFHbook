@@ -212,7 +212,7 @@ struct TodayView: View {
                         if !j.pay.isEmpty { Text(payText(j, model.settings.payDisplay)).font(.sCaption.bold()).foregroundStyle(.green) }
                         Spacer(minLength: 0)
                         HStack(spacing: 6) {
-                            Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
+                            Button { model.apply(j) } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 86, minHeight: 30) }
                                 .buttonStyle(.borderedProminent).controlSize(.large)
                             Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
                                 .help("Open in external browser").accessibilityLabel("Open in external browser")

@@ -571,8 +571,8 @@ struct JobRow: View {
                 Spacer(minLength: 12)
                 HStack(spacing: 8) {
                     Button { model.apply(j) } label: {
-                        Label(applied ? "Apply again" : (s.useApplicationBrowser && model.hasDefaultApplicationWindow(j) ? "Resume" : "Apply"), systemImage: "arrow.up.right.square.fill")
-                            .font(.sHeadline).frame(minWidth: 96)
+                        Label(applied ? "Apply again" : (s.useApplicationBrowser && model.hasDefaultApplicationWindow(j) ? "Resume" : "Apply"), systemImage: "square.and.pencil")
+                            .font(.sTitle3.bold()).frame(minWidth: 114, minHeight: 32)
                     }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge)
                     Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
@@ -1479,7 +1479,7 @@ struct ApplyModeView: View {
                     AnswersMenu(job: j).fixedSize()
                     Button { model.applyInExternalBrowser(j); opened = true } label: { Image(systemName: "arrow.up.right.square") }
                         .help("Open in external browser").accessibilityLabel("Open in external browser")
-                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sTitle3.bold()).frame(minWidth: 120) }
+                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 138, minHeight: 34) }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
                 }
                 .controlSize(.large)
@@ -1592,7 +1592,7 @@ struct TopPicks: View {
                             }
                             Spacer(minLength: 0)
                             HStack {
-                                Button { model.apply(j) } label: { Label("Apply", systemImage: "arrow.up.right.square.fill").font(.sHeadline) }
+                                Button { model.apply(j) } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 86, minHeight: 30) }
                                     .buttonStyle(.borderedProminent).controlSize(.large)
                                 Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
                                     .help("Open in external browser").accessibilityLabel("Open in external browser")

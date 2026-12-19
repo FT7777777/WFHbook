@@ -835,7 +835,8 @@ private struct MobileJobCard: View {
             }
             HStack(spacing: 12) {
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
-                    MobileApplicationLink("Apply", url: url)
+                    MobileApplicationLink("Apply", url: url, isApply: true)
+                        .buttonStyle(.borderedProminent).controlSize(.large)
                 }
                 Spacer()
                 Group {
@@ -1362,7 +1363,8 @@ private struct JobPage: View {
                     Label(job.scope, systemImage: "map").font(.subheadline)
                 }
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
-                    MobileApplicationLink("Apply · \(job.company) · \(url.host ?? job.company)", url: url)
+                    MobileApplicationLink("Apply · \(job.company) · \(url.host ?? job.company)", url: url, isApply: true)
+                        .buttonStyle(.borderedProminent).controlSize(.large)
                     Link(destination: url) { Label("Open in external browser", systemImage: "arrow.up.right.square") }
                 } else {
                     Text("No supported HTTPS link available.").foregroundStyle(.secondary)

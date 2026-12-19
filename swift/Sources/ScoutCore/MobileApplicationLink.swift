@@ -18,6 +18,7 @@ private struct ApplicationSafari: UIViewControllerRepresentable {
 public struct MobileApplicationLink: View {
     let url: URL
     let title: String
+    let isApply: Bool
     let onOpen: (() -> Void)?
     @AppStorage("jobperch.embeddedBrowser") private var embedded = true
     @AppStorage("jobperch.webControls") private var webControls = false
@@ -28,9 +29,10 @@ public struct MobileApplicationLink: View {
     @State private var privateSession = false
     @Environment(\.openURL) private var openURL
 
-    public init(_ title: String, url: URL, onOpen: (() -> Void)? = nil) {
+    public init(_ title: String, url: URL, isApply: Bool = false, onOpen: (() -> Void)? = nil) {
         self.onOpen = onOpen
         self.title = title
+        self.isApply = isApply
         self.url = url
     }
 
@@ -47,7 +49,8 @@ public struct MobileApplicationLink: View {
                     showing = true
                 } else { openURL(url) }
             } label: {
-                Label(title, systemImage: embedded ? "safari" : "arrow.up.right.square")
+                Label(title, systemImage: isApply ? "square.and.pencil" : (embedded ? "safari" : "arrow.up.right.square"))
+                    .font(isApply ? .headline : nil)
             }
             .contextMenu {
                 Button("Open in private session", systemImage: "eye.slash") {

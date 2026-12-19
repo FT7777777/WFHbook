@@ -836,7 +836,8 @@ private struct MobileJobCard: View {
             VStack(spacing: 8) {
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
                     VStack(spacing: 8) {
-                        MobileApplicationLink("Apply", url: url, isApply: true)
+                        MobileApplicationLink("Apply", url: url, isApply: true,
+                                          autofillValues: ReviewedForm.contactValues(model.state.settings.myDetails))
                             .buttonStyle(MobileJobActionStyle())
                         Link(destination: url) {
                             Label("External Browser", systemImage: "arrow.up.right.square")
@@ -1372,7 +1373,8 @@ private struct JobPage: View {
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
                     Text("\(job.company) · \(url.host ?? job.company)").font(.subheadline).foregroundStyle(.secondary)
                 VStack(spacing: 8) {
-                    MobileApplicationLink("Apply", url: url, isApply: true)
+                    MobileApplicationLink("Apply", url: url, isApply: true,
+                                          autofillValues: ReviewedForm.contactValues(model.state.settings.myDetails))
                         .buttonStyle(MobileJobActionStyle())
                     Link(destination: url) {
                         Label("External Browser", systemImage: "arrow.up.right.square")
@@ -1750,7 +1752,6 @@ private struct ApplyQueue: View {
 
 private struct ApplicationDrafts: View {
     @Environment(MobileModel.self) private var model
-    @AppStorage("jobperch.applicationAutofill") private var browserAutofill = Data()
     let job: Job
     @State private var copied = ""
     @State private var edits: [String: String] = [:]
@@ -1762,7 +1763,7 @@ private struct ApplicationDrafts: View {
             Text("Review every draft for accuracy before copying. Edits last until you leave this page. Saved answer templates apply to every job.")
                 .font(.footnote).foregroundStyle(.secondary)
             if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
-                MobileApplicationLink("Open application · " + job.company, url: url)
+                MobileApplicationLink("Open application · " + job.company, url: url, isApply: true, autofillValues: applicationAutofillValues)
             }
             Section("Cover note") {
                 TextEditor(text: $cover).frame(minHeight: 220)
@@ -1796,21 +1797,14 @@ private struct ApplicationDrafts: View {
         .navigationTitle("Drafts")
         .task(id: job.id) {
             if cover.isEmpty { cover = applicationCoverNote(job, details: settings.myDetails, resumeSkills: model.state.resumeSkills) }
-            storeApplicationAutofill()
         }
-        .onChange(of: edits) { _, _ in storeApplicationAutofill() }
-        .onChange(of: cover) { _, _ in storeApplicationAutofill() }
-
     }
 
-    private func storeApplicationAutofill() {
+    // Carry reviewed drafts only into this application's browser session.
+    private var applicationAutofillValues: [String: String] {
         let settings = model.state.settings
         let context = AnswerContext(job: job, profile: model.state.resumeProfile, details: settings.myDetails)
-        var values = settings.myDetails.filter { !["pitch", "why"].contains($0.key) && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        if let name = values["name"]?.split(whereSeparator: \.isWhitespace), !name.isEmpty {
-            values["first_name"] = String(name.first!)
-            if name.count > 1 { values["last_name"] = String(name.dropFirst().joined(separator: " ")) }
-        }
+        var values = ReviewedForm.contactValues(settings.myDetails)
         if let profile = model.state.resumeProfile {
             if !profile.skills.isEmpty { values["skills_summary"] = profile.skills.prefix(12).joined(separator: ", ") }
             if !profile.categories.isEmpty { values["experience_summary"] = "Experience in " + profile.categories.prefix(3).joined(separator: ", ") + "." }
@@ -1824,7 +1818,7 @@ private struct ApplicationDrafts: View {
             }
         }
         if !cover.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { values["cover_letter"] = cover }
-        browserAutofill = (try? JSONEncoder().encode(values)) ?? Data()
+        return values
     }
 }
 
@@ -2155,6 +2149,7 @@ private struct MoreJobSites: View {
 }
 
 private struct ApplicationSteps: View {
+    @Environment(MobileModel.self) private var model
     let job: Job
     @ObservedObject var store: ApplicationChecklistStore
     @State private var notes = ""
@@ -2172,7 +2167,10 @@ private struct ApplicationSteps: View {
                         feedback = store.setStep(step, checked: on, id: job.id) ? "" : "Could not save progress."
                     }))
                 }
-                if let url = URL(string: job.applyURL) { MobileApplicationLink("Open application", url: url) }
+                if let url = URL(string: job.applyURL) {
+                    MobileApplicationLink("Open application", url: url, isApply: true,
+                                          autofillValues: ReviewedForm.contactValues(model.state.settings.myDetails))
+                }
             }
             Section {
                 TextEditor(text: $notes).frame(minHeight: 100).accessibilityLabel("Application notes")

@@ -263,7 +263,6 @@ struct MobileWebBrowser: View {
     @AppStorage("jobperch.keepLaunchHistory") private var rememberLinks = false
     @AppStorage("jobperch.keepPageHistory") private var rememberPages = false
     @AppStorage("jobperch.launchHistory") private var history = Data()
-    @AppStorage("jobperch.applicationAutofill") private var applicationAutofill = Data()
     @State private var editingAddress = false
     @State private var showNavigationHistory = false
     @State private var navigationQuery = ""
@@ -293,6 +292,7 @@ struct MobileWebBrowser: View {
     @State private var omittedFields = Set<Int>()
     @State private var autofillPreviewIDs: [String] = []
     @State private var showAutofillPreview = false
+    @State private var fillAfterAutofillReview = false
     @State private var pendingAutofillJSON = ""
     @State private var pendingAutofillURL = ""
 
@@ -318,9 +318,11 @@ struct MobileWebBrowser: View {
 
     @StateObject private var session: WebSession
     let temporary: Bool
+    let autofillValues: [String: String]?
 
-    init(url: URL, temporary: Bool) {
+    init(url: URL, temporary: Bool, autofillValues: [String: String]? = nil) {
         self.temporary = temporary
+        self.autofillValues = autofillValues
         _session = StateObject(wrappedValue: WebSession(url: url, temporary: temporary))
     }
 
@@ -343,15 +345,21 @@ struct MobileWebBrowser: View {
     }
 
     private func autofillCurrentApplication() {
-        guard let values = try? JSONSerialization.jsonObject(with: applicationAutofill) as? [String: String],
+        guard let values = autofillValues, !values.isEmpty,
               let data = try? JSONSerialization.data(withJSONObject: values),
-              let json = String(data: data, encoding: .utf8), !values.isEmpty else {
-            autofillMessage = "Open Cover note and answers from the job page first to prepare your résumé-based details."
+              let json = String(data: data, encoding: .utf8) else {
+            autofillMessage = "Save your application details, or open Cover note and answers from the job page to prepare a draft."
             showAutofillResult = true
             return
         }
+        guard let previewAddress = session.web.url else { return }
         let script = ReviewedForm.script(values: json)
         session.web.evaluateJavaScript(script, in: nil, in: .defaultClient) { result in
+            guard session.web.url == previewAddress else {
+                autofillMessage = "The page changed while previewing. Preview the fields again before filling."
+                showAutofillResult = true
+                return
+            }
             guard case .success(let value) = result else {
                 if case .failure(let error) = result { autofillMessage = "Could not fill this page: \(error.localizedDescription)" }
                 showAutofillResult = true
@@ -363,7 +371,7 @@ struct MobileWebBrowser: View {
             autofillPreview = valid.map { ($0.0,$0.1) }
             autofillPreviewIDs = valid.map(\.2)
             pendingAutofillJSON = json
-            pendingAutofillURL = session.web.url?.absoluteString ?? ""
+            pendingAutofillURL = previewAddress.absoluteString
             showAutofillPreview = true
         }
     }
@@ -386,9 +394,11 @@ struct MobileWebBrowser: View {
 
     private var actions: some View {
         Menu {
-            Button("Fill application", systemImage: "wand.and.stars") {
-                confirmAutofill = true
-            }.disabled(!session.ready || session.busy)
+            if autofillValues != nil {
+                Button("Fill application", systemImage: "wand.and.stars") {
+                    confirmAutofill = true
+                }.disabled(!session.ready || session.busy)
+            }
             Button("Go to address", systemImage: "globe") {
                 address = ""
                 addressError = ""
@@ -915,7 +925,7 @@ struct MobileWebBrowser: View {
         .sheet(isPresented: $showSiteInformation) { siteInformationSheet }
         .sheet(isPresented: $showPrivateCompanion) {
             if let address = privateCompanionAddress {
-                MobileWebBrowser(url: address, temporary: true)
+                MobileWebBrowser(url: address, temporary: true, autofillValues: autofillValues)
             }
         }
         .sheet(isPresented: $showSavedHistory, onDismiss: {
@@ -946,7 +956,17 @@ struct MobileWebBrowser: View {
         } message: {
             Text("The address may contain private information. It stays on this device’s clipboard for up to two minutes.")
         }
-        .sheet(isPresented: $showAutofillPreview) {
+        .confirmationDialog("Preview fields for this application?", isPresented: $confirmAutofill, titleVisibility: .visible) {
+            Button("Preview fields") { autofillCurrentApplication() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("JobPerch will inspect blank, labeled fields and show proposed values before filling. It never submits the form.")
+        }
+        .sheet(isPresented: $showAutofillPreview, onDismiss: {
+            guard fillAfterAutofillReview else { return }
+            fillAfterAutofillReview = false
+            confirmAndFillApplication()
+        }) {
             NavigationStack {
                 Group {
                     if autofillPreview.isEmpty {
@@ -972,7 +992,7 @@ struct MobileWebBrowser: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showAutofillPreview = false } }
-                    ToolbarItem(placement: .confirmationAction) { Button("Fill") { showAutofillPreview = false; confirmAndFillApplication() }.disabled(omittedFields.count >= autofillPreview.count) }
+                    ToolbarItem(placement: .confirmationAction) { Button("Fill") { fillAfterAutofillReview = true; showAutofillPreview = false }.disabled(omittedFields.count >= autofillPreview.count) }
                 }
             }
             .presentationDetents([.medium, .large])

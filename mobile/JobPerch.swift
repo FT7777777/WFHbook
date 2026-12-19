@@ -1365,7 +1365,10 @@ private struct JobPage: View {
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
                     MobileApplicationLink("Apply · \(job.company) · \(url.host ?? job.company)", url: url, isApply: true)
                         .buttonStyle(.borderedProminent).controlSize(.large)
-                    Link(destination: url) { Label("Open in external browser", systemImage: "arrow.up.right.square") }
+                    Link(destination: url) {
+                        Label("Open in external browser", systemImage: "arrow.up.right.square")
+                            .font(.headline).imageScale(.large).frame(minHeight: 30)
+                    }.buttonStyle(.bordered).controlSize(.large)
                 } else {
                     Text("No supported HTTPS link available.").foregroundStyle(.secondary)
                 }

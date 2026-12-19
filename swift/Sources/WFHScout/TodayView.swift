@@ -214,7 +214,7 @@ struct TodayView: View {
                         HStack(spacing: 6) {
                             Button { model.apply(j) } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 86, minHeight: 30) }
                                 .buttonStyle(.borderedProminent).controlSize(.large)
-                            Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
+                            Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square").font(.system(size: 21, weight: .semibold)).frame(minWidth: 32, minHeight: 32).contentShape(Rectangle()) }
                                 .help("Open in external browser").accessibilityLabel("Open in external browser")
                         }
                     }

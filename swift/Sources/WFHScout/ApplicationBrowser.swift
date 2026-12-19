@@ -1162,6 +1162,7 @@ struct ApplicationBrowserView: View {
             } label: {
                 Label("Open in External Browser", systemImage: "arrow.up.right.square")
                     .labelStyle(BrowserToolbarLabelStyle(compact: compactToolbar))
+                    .font(.headline).imageScale(.large).frame(minWidth: 32, minHeight: 32)
             }
                 .accessibilityLabel("Open in external browser")
                 .help("Continue in the external browser selected in Settings; form contents and logins may not transfer")

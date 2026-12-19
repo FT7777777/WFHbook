@@ -26,7 +26,7 @@
 
 **Search help:** Use the question-mark button beside result search for operator syntax and examples. Choosing a sample applies it to the current results without starting a network search. The same guide is available on Mac, iPhone and iPad.
 
-The larger **Apply** button uses a pencil icon. The arrow leaving a square opens the external browser. The larger **Find Remote Jobs** button in Jobs uses your saved options. Page titles are slightly larger on Mac, iPhone and iPad.
+The larger **Apply** button uses a pencil icon. The larger arrow button opens the external browser. The larger **Find Remote Jobs** button in Jobs uses your saved options. Page titles are slightly larger on Mac, iPhone and iPad.
 
 **Combine pinned searches** on Mac, iPhone and iPad. In Search shortcuts, choose **Add a pinned search to current filters** to refine live or saved results. For example, add `has:pay posted:7d` to `title:claims has:pay` to keep the role and add only the date filter. Direct opposites such as `has:pay` and `-has:pay` disable the combination. Use **Restore previous search** to undo it.
 

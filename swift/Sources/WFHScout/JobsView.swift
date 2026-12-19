@@ -575,7 +575,7 @@ struct JobRow: View {
                             .font(.sTitle3.bold()).frame(minWidth: 114, minHeight: 32)
                     }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                    Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
+                    Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square").font(.system(size: 21, weight: .semibold)).frame(minWidth: 32, minHeight: 32).contentShape(Rectangle()) }
                         .controlSize(.large)
                         .accessibilityLabel("Open in external browser")
                     Button { model.toggleSaved(j) } label: {
@@ -1477,7 +1477,7 @@ struct ApplyModeView: View {
                     Button { if !model.isApplied(j) { model.markApplied(j); applied += 1 } else { skipped += 1 }; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
                         .keyboardShortcut("a", modifiers: [])
                     AnswersMenu(job: j).fixedSize()
-                    Button { model.applyInExternalBrowser(j); opened = true } label: { Image(systemName: "arrow.up.right.square") }
+                    Button { model.applyInExternalBrowser(j); opened = true } label: { Image(systemName: "arrow.up.right.square").font(.system(size: 21, weight: .semibold)).frame(minWidth: 32, minHeight: 32).contentShape(Rectangle()) }
                         .help("Open in external browser").accessibilityLabel("Open in external browser")
                     Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 138, minHeight: 34) }
                         .buttonStyle(.borderedProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
@@ -1594,7 +1594,7 @@ struct TopPicks: View {
                             HStack {
                                 Button { model.apply(j) } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 86, minHeight: 30) }
                                     .buttonStyle(.borderedProminent).controlSize(.large)
-                                Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square") }
+                                Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square").font(.system(size: 21, weight: .semibold)).frame(minWidth: 32, minHeight: 32).contentShape(Rectangle()) }
                                     .help("Open in external browser").accessibilityLabel("Open in external browser")
                                 Button { model.toggleSaved(j) } label: {
                                     Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")

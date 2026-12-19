@@ -60,6 +60,17 @@ final class PerchPaletteTests: XCTestCase {
         }
     }
 
+    func testBookPaperIsWhiteAndReadingInksRemainDistinctAndReadable() {
+        XCTAssertEqual(PerchBookPalette.paper, 0xFFFFFF)
+        XCTAssertGreaterThanOrEqual(contrast(PerchBookPalette.ink, PerchBookPalette.paper), 12)
+        XCTAssertGreaterThanOrEqual(contrast(PerchBookPalette.secondaryInk, PerchBookPalette.paper), 7)
+        XCTAssertNotEqual(PerchBookPalette.ink, PerchBookPalette.secondaryInk)
+        XCTAssertEqual(Settings().backdrop, "soft")
+        XCTAssertTrue(perchUsesBookPaper("soft"))
+        XCTAssertFalse(perchUsesBookPaper("deep"))
+        XCTAssertFalse(perchUsesBookPaper("midnight"))
+    }
+
     private func contrast(_ first: UInt32, _ second: UInt32) -> Double {
         let one = luminance(first), two = luminance(second)
         return (max(one, two) + 0.05) / (min(one, two) + 0.05)

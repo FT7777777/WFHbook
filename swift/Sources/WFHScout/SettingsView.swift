@@ -481,7 +481,7 @@ struct AppearanceSettings: View {
             }.pickerStyle(.segmented)
             Text("Changes the size of all text in JobPerch.").font(.sCaption).foregroundStyle(.secondary)
             Picker("Background", selection: model.binding(\.backdrop)) {
-                Text("Soft tint").tag("soft"); Text("Ocean").tag("deep"); Text("Midnight / Frost").tag("midnight")
+                Text("Paper white").tag("soft"); Text("Ocean").tag("deep"); Text("Midnight / Frost").tag("midnight")
             }.pickerStyle(.segmented)
             Text("Background adapts to your appearance setting.").font(.sCaption).foregroundStyle(.secondary)
             Toggle("Solid cards instead of glass", isOn: model.binding(\.reduceGlass))

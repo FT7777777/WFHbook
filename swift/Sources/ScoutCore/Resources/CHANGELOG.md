@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.187 — Dec 19, 2026
+- Make the default Light backdrop paper white, with dark reading text and clearer secondary details on Mac, iPhone and iPad. Keep colorful navigation, job badges, buttons and highlights. Custom backdrops and Dark mode remain available.
+
 ## 2.5.186 — Dec 19, 2026
 - Improve contrast and make active job-result filters easier to spot on Mac, iPhone and iPad. The Filters control has a stronger outline and a filled icon when filters are active. On Mac, active filter chips are also outlined and named for VoiceOver. Your appearance preference is unchanged.
 

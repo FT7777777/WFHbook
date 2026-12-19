@@ -78,6 +78,7 @@ struct JobsView: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 4)
         }
+        .perchReadingList(backdrop: s.backdrop)
         .focusable()
         .focusEffectDisabled()
         // Today's plan started from the Today page.
@@ -539,7 +540,7 @@ struct JobRow: View {
                 if s.showCompanyBadges { CompanyBadge(name: j.company, size: 38).padding(.top, 2) }
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(j.title).font(.sTitle2.bold()).foregroundStyle(.primary)
+                        Text(j.title).font(.sTitle2.bold()).perchReadingText()
                             .lineLimit(s.compactRows ? 2 : 3).fixedSize(horizontal: false, vertical: true)
                             .layoutPriority(1).accessibilityAddTraits(.isHeader)
                         if j.isNew { PerchNewListingBadge(font: .sCaption2.bold()) }
@@ -551,7 +552,7 @@ struct JobRow: View {
                     }
                     HStack(spacing: 6) {
                         Button { model.companySheet = CompanyRef(name: j.company) } label: {
-                            Text(j.company).font(.sTitle3.bold()).foregroundStyle(.primary)
+                            Text(j.company).font(.sTitle3.bold()).perchReadingText()
                                 .lineLimit(2).fixedSize(horizontal: false, vertical: true).underline(false)
                         }
                         .buttonStyle(.plain)
@@ -563,7 +564,7 @@ struct JobRow: View {
                             Link("Jobs Every Hour", destination: source).font(.sCaption)
                         }
                         Text(j.workMode.rawValue).font(.sCaption.bold()).foregroundStyle(Color.accentColor)
-                        if s.showLocation && !j.location.isEmpty { Text(j.location).foregroundStyle(.secondary).lineLimit(1) }
+                        if s.showLocation && !j.location.isEmpty { Text(j.location).perchReadingText(secondary: true).lineLimit(1) }
                         if s.showStars { StarsView(stars: j.stars).padding(.leading, 4) }
                     }
                     .font(.sCallout)
@@ -608,7 +609,7 @@ struct JobRow: View {
                 }
             }
             if s.showSummaries && !j.summary.isEmpty && !s.compactRows {
-                Text(j.summary).font(.sCallout).foregroundStyle(.secondary).lineLimit(2)
+                Text(j.summary).font(.sCallout).perchReadingText(secondary: true).lineLimit(2)
             }
             FlowChips(job: j, showCategory: showCategory)
             if !j.note.isEmpty { Label(j.note, systemImage: "exclamationmark.triangle").font(.sCaption).foregroundStyle(.red) }

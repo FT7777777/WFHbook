@@ -1,7 +1,7 @@
 {
- "version": "2.5.184",
- "notes": "Count repeated skill alternatives once in résumé matching. Explain expired deadlines in the star rating and remove listing-signal credit for closed posts. Make Find Remote Jobs and page headers larger. Match the sizes of Apply and External Browser with distinct colors, icons and labels. Filter local browser suggestions by website. Type site:example.com with optional job keywords to search that domain and its subdomains.",
+ "version": "2.5.185",
+ "notes": "Restore reviewed browser autofill on iPhone and iPad. Open Apply with saved contact details, preview and select the fields, and fill without submitting. Draft answers stay with the application that opened them. On Mac, iPhone and iPad, recognize more application field names and notify interactive forms when a reviewed field changes. Skip filled, sensitive, replaced and changed fields. Site compatibility varies. Recognize dated employment headings with numeric dates and commas in job titles for résumé matching and its rating. Do not round incomplete months up or count independent projects as employment. Re-import or re-paste a résumé to refresh existing match evidence. Default to Light when no appearance is saved, preserve existing choices, and improve light-mode contrast and surfaces.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "fd27d96ee44cf185a72450c537c477b61c101e3b2f5808d816873622eb4816f3",
+ "sha256": "010f4ee698867fa4f6a8dc6655c25d5cb97b85198741501b74f46c7d1de2ae97",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }

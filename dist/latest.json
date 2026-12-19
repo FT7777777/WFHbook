@@ -1,7 +1,7 @@
 {
- "version": "2.5.183",
- "notes": "Enlarge the external browser arrow and its click or tap target. Give Apply a larger button with a pencil icon so it stands apart from the external browser arrow. Enlarge page headings slightly and give Find Remote Jobs a larger click or tap target. Combine pinned searches with live or saved results. See how many pins you have used, skip repeated filters and prevent direct opposites. Rank adjacent words in job links above scattered matches and skip text processing when the browser address query is blank. Earn three shortlist badges for reviewing saved searches and saving jobs on Mac, iPhone and iPad.",
+ "version": "2.5.184",
+ "notes": "Count repeated skill alternatives once in résumé matching. Explain expired deadlines in the star rating and remove listing-signal credit for closed posts. Make Find Remote Jobs and page headers larger. Match the sizes of Apply and External Browser with distinct colors, icons and labels. Filter local browser suggestions by website. Type site:example.com with optional job keywords to search that domain and its subdomains.",
  "url": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.zip",
- "sha256": "d385a963be39872d8c508e929f77aa77a3390971427ca8689d6a5177426a6435",
+ "sha256": "fd27d96ee44cf185a72450c537c477b61c101e3b2f5808d816873622eb4816f3",
  "dmg": "https://raw.githubusercontent.com/FT7777777/JobPerch/main/dist/WFHScout.dmg"
 }

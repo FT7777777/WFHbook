@@ -2,6 +2,9 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.184 — Dec 19, 2026
+- Filter local browser suggestions by website. Type site:example.com with optional job keywords to search that domain and its subdomains.
+
 ## 2.5.183 — Dec 19, 2026
 - Enlarge the external browser arrow and its click or tap target.
 - Give Apply a larger button with a pencil icon so it stands apart from the external browser arrow.

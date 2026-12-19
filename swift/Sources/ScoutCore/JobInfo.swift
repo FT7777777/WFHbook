@@ -57,7 +57,7 @@ public func summaryOf(_ snippet: String) -> String {
 // MARK: - Stars
 
 /// Bump when the rating rules change so saved jobs are rated again.
-public let starsVersion = 4
+public let starsVersion = 5
 
 /// One part of a job's star rating, with what helped and what didn't.
 public struct StarPart: Sendable, Equatable, Identifiable {
@@ -104,7 +104,10 @@ public func starParts(_ j: Job, direct: Bool, tz: TimeZone = .current, now: Date
     do {
         var pts = 1.0, good: [String] = [], bad: [String] = []
         if j.scamPts > 0 { pts -= 0.5 * Double(j.scamPts); bad.append("\(j.scamPts) scam warning sign\(j.scamPts == 1 ? "" : "s")") }
-        if r.other.contains(where: { $0.hasPrefix("Talent pool") }) { pts -= 0.5; bad.append("Talent pool: maybe no opening right now") }
+        if let deadline = j.closes, deadline < now {
+            pts = 0
+            bad.append("The listed application deadline has passed. Check for a new posting.")
+        } else if r.other.contains(where: { $0.hasPrefix("Talent pool") }) { pts -= 0.5; bad.append("Talent pool: maybe no opening right now") }
         else if daysListed(j, now: now) >= 45 { pts -= 0.5; bad.append("Listed for \(daysListed(j, now: now)) days") }
         if !direct && j.followUrl.isEmpty { pts -= 0.25; bad.append("Couldn't confirm it on the employer's site") }
         if bad.isEmpty { good.append("No scam or stale-listing signals detected") }

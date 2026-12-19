@@ -256,13 +256,24 @@ private func skillChoices(_ job: Job, weights: [String: Double]) -> [(String, St
     for label in job.skills where !label.trimmed.isEmpty { labels[skillKey(label)] = label.trimmed }
     var pairs: [(String, String, Double)] = []
     var uses: [String: Int] = [:]
+    var pairIndex: [Set<String>: Int] = [:]
     for line in candidates {
         guard let g = skillChoice.groups(line),
               let a = labels[skillKey(g[2])], let b = labels[skillKey(g[3])], a != b,
               weights[skillKey(a)] == nil, weights[skillKey(b)] == nil else { continue }
         let preferred = preferredSkillMarker.matches(line), required = requiredSkillMarker.matches(line)
         guard !preferred || !required else { continue }
-        pairs.append((a, b, required ? 2 : preferred ? 0.5 : 1))
+        // Repeated and reversed alternatives are one requirement. Keep the
+        // first display order and the strongest explicit qualification.
+        let key: Set<String> = [a, b]
+        let weight: Double = required ? 2 : preferred ? 0.5 : 1
+        if let index = pairIndex[key] {
+            let previous = pairs[index].2
+            pairs[index].2 = max(previous, weight)
+            continue
+        }
+        pairIndex[key] = pairs.count
+        pairs.append((a, b, weight))
         uses[a, default: 0] += 1
         uses[b, default: 0] += 1
     }

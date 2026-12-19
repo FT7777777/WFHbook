@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.184 — Dec 19, 2026
+- Count repeated skill alternatives once in résumé matching. Explain expired deadlines in the star rating and remove listing-signal credit for closed posts.
+- Make Find Remote Jobs and page headers larger. Match the sizes of Apply and External Browser with distinct colors, icons and labels.
+- Filter local browser suggestions by website. Type site:example.com with optional job keywords to search that domain and its subdomains.
+
 ## 2.5.183 — Dec 19, 2026
 - Enlarge the external browser arrow and its click or tap target.
 - Give Apply a larger button with a pencil icon so it stands apart from the external browser arrow.

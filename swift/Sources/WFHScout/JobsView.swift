@@ -202,9 +202,9 @@ struct ProgressCard: View {
         HStack(spacing: 7) {
             Button { model.search() } label: {
                 Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass")
-                    .font(.system(size: 16 * TextScale.factor, weight: .semibold))
-                    .padding(.horizontal, 4).frame(minHeight: 26)
-            }.buttonStyle(.borderedProminent).controlSize(.large)
+                    .font(.system(size: 19 * TextScale.factor, weight: .bold))
+                    .padding(.horizontal, 10).frame(minHeight: 36)
+            }.buttonStyle(.borderedProminent).controlSize(.extraLarge)
                 .tint(perchProminentAccent(model.settings.accent, scheme: scheme))
                 .help("Search with your saved options (⌘R)")
             Button { expanded.toggle() } label: {
@@ -572,12 +572,9 @@ struct JobRow: View {
                 HStack(spacing: 8) {
                     Button { model.apply(j) } label: {
                         Label(applied ? "Apply again" : (s.useApplicationBrowser && model.hasDefaultApplicationWindow(j) ? "Resume" : "Apply"), systemImage: "square.and.pencil")
-                            .font(.sTitle3.bold()).frame(minWidth: 114, minHeight: 32)
                     }
-                        .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                    Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square").font(.system(size: 21, weight: .semibold)).frame(minWidth: 32, minHeight: 32).contentShape(Rectangle()) }
-                        .controlSize(.large)
-                        .accessibilityLabel("Open in external browser")
+                    .buttonStyle(JobActionStyle())
+                    Button { model.applyInExternalBrowser(j) } label: { Label("External Browser", systemImage: "arrow.up.right.square") }.buttonStyle(JobActionStyle(external: true)).help("Open in external browser")
                     Button { model.toggleSaved(j) } label: {
                         Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
                             .symbolEffect(.bounce, value: !reduceMotion && model.isSaved(j))
@@ -1477,10 +1474,10 @@ struct ApplyModeView: View {
                     Button { if !model.isApplied(j) { model.markApplied(j); applied += 1 } else { skipped += 1 }; next() } label: { Label("Mark applied & next", systemImage: "checkmark.circle") }
                         .keyboardShortcut("a", modifiers: [])
                     AnswersMenu(job: j).fixedSize()
-                    Button { model.applyInExternalBrowser(j); opened = true } label: { Image(systemName: "arrow.up.right.square").font(.system(size: 21, weight: .semibold)).frame(minWidth: 32, minHeight: 32).contentShape(Rectangle()) }
-                        .help("Open in external browser").accessibilityLabel("Open in external browser")
-                    Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 138, minHeight: 34) }
-                        .buttonStyle(.borderedProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
+                    VStack(spacing: 6) {
+                        Button { model.apply(j); opened = true } label: { Label("Apply", systemImage: "square.and.pencil") }.buttonStyle(JobActionStyle()).keyboardShortcut(.defaultAction)
+                        Button { model.applyInExternalBrowser(j); opened = true } label: { Label("External Browser", systemImage: "arrow.up.right.square") }.buttonStyle(JobActionStyle(external: true)).help("Open in external browser")
+                    }
                 }
                 .controlSize(.large)
                 .padding(18)
@@ -1592,10 +1589,10 @@ struct TopPicks: View {
                             }
                             Spacer(minLength: 0)
                             HStack {
-                                Button { model.apply(j) } label: { Label("Apply", systemImage: "square.and.pencil").font(.sTitle3.bold()).frame(minWidth: 86, minHeight: 30) }
-                                    .buttonStyle(.borderedProminent).controlSize(.large)
-                                Button { model.applyInExternalBrowser(j) } label: { Image(systemName: "arrow.up.right.square").font(.system(size: 21, weight: .semibold)).frame(minWidth: 32, minHeight: 32).contentShape(Rectangle()) }
-                                    .help("Open in external browser").accessibilityLabel("Open in external browser")
+                                VStack(spacing: 6) {
+                                    Button { model.apply(j) } label: { Label("Apply", systemImage: "square.and.pencil") }.buttonStyle(JobActionStyle(compact: true))
+                                    Button { model.applyInExternalBrowser(j) } label: { Label("External Browser", systemImage: "arrow.up.right.square") }.buttonStyle(JobActionStyle(external: true, compact: true)).help("Open in external browser")
+                                }
                                 Button { model.toggleSaved(j) } label: {
                                     Image(systemName: model.isSaved(j) ? "bookmark.fill" : "bookmark")
                                 }.help(model.isSaved(j) ? "Remove from Saved" : "Save for later")
@@ -1897,5 +1894,26 @@ struct AsksSection: View {
             Text("From the posting's own requirements. A green check means it mentions a skill on your resume.")
                 .font(.sCaption2).foregroundStyle(.tertiary)
         }
+    }
+}
+
+
+struct JobActionStyle: ButtonStyle {
+    var external = false
+    var compact = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let color = external ? Color(red: 0.43, green: 0.22, blue: 0.70) : Color(red: 0.04, green: 0.34, blue: 0.72)
+        return configuration.label
+            .labelStyle(.titleAndIcon)
+            .font(.system(size: (compact ? 13 : 15) * TextScale.factor, weight: .semibold))
+            .lineLimit(1).minimumScaleFactor(0.75)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: compact ? .infinity : nil)
+            .frame(width: compact ? nil : 174 * TextScale.factor, height: (compact ? 36 : 42) * TextScale.factor)
+            .background(color.gradient, in: RoundedRectangle(cornerRadius: 9))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.72 : 1)
     }
 }

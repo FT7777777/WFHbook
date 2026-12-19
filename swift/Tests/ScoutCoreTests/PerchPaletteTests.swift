@@ -13,12 +13,36 @@ final class PerchPaletteTests: XCTestCase {
     func testAppearanceOverridesAndSavedAccentKeysArePreserved() {
         XCTAssertEqual(perchAppearanceScheme("light"), .light)
         XCTAssertEqual(perchAppearanceScheme("dark"), .dark)
-        XCTAssertEqual(perchAppearanceScheme("light", forceDark: true), .dark)
         XCTAssertNil(perchAppearanceScheme("system"))
         XCTAssertEqual(perchAccentName("ocean"), "Evergreen")
         XCTAssertEqual(Set(perchAccentOptions), Set(["ocean", "blue", "teal", "green", "mint", "cyan", "indigo"]))
         XCTAssertEqual(appAccent("blue", scheme: .dark), .blue)
         XCTAssertEqual(appAccent("mint", scheme: .light), .mint)
+    }
+
+    func testNewAndMissingSettingsDefaultToLightWithoutRewritingExistingChoices() throws {
+        XCTAssertEqual(Settings().appearance, "light")
+        XCTAssertEqual(Settings().backdrop, "soft")
+        let defaulted = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertEqual(perchAppearanceScheme(defaulted.appearance), .light)
+        XCTAssertEqual(defaulted.backdrop, "soft")
+        for selection in ["light", "dark", "system"] {
+            let data = try JSONSerialization.data(withJSONObject: ["appearance": selection, "backdrop": "deep"])
+            let old = try JSONDecoder().decode(Settings.self, from: data)
+            XCTAssertEqual(old.appearance, selection)
+            XCTAssertEqual(old.backdrop, "deep")
+            let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(old))
+            XCTAssertEqual(restored.appearance, selection)
+            XCTAssertEqual(restored.backdrop, "deep")
+        }
+    }
+
+    func testLightNavigationIconsClearFourPointFiveToOne() {
+        for group in PerchPage.groups {
+            for item in group.items {
+                XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, item.lightNavigationBadgeRGB), 4.5, item.rawValue)
+            }
+        }
     }
 
     private func contrast(_ first: UInt32, _ second: UInt32) -> Double {

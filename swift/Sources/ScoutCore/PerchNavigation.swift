@@ -22,9 +22,23 @@ public func perchAccentName(_ key: String) -> String {
     key == "ocean" ? "Evergreen" : key.capitalized
 }
 
-public func perchAppearanceScheme(_ appearance: String, forceDark: Bool = false) -> ColorScheme? {
-    if forceDark || appearance == "dark" { return .dark }
-    return appearance == "light" ? .light : nil
+public func perchAppearanceScheme(_ appearance: String) -> ColorScheme? {
+    switch appearance {
+    case "system": return nil
+    case "dark": return .dark
+    default: return .light
+    }
+}
+
+/// Quiet light canvases keep chrome and cards distinct without coloring text.
+public func perchLightBackdrop(_ backdrop: String) -> [Color] {
+    let shades: [UInt32]
+    switch backdrop {
+    case "midnight": shades = [0xF9FAFB, 0xEEF1F4]
+    case "deep": shades = [0xF5FAFC, 0xE6F2F3]
+    default: shades = [0xFBFDFB, 0xEFF7F3]
+    }
+    return shades.map(PerchBrand.color)
 }
 
 public func appAccent(_ name: String, scheme: ColorScheme = .light) -> Color {
@@ -65,7 +79,28 @@ public struct PerchNewListingBadge: View {
 }
 
 public extension PerchPage {
-    /// Each page's color in the sidebar.
+    internal var lightNavigationBadgeRGB: UInt32 {
+        switch self {
+        case .today: return 0x955011
+        case .jobs: return 0x205F97
+        case .saved: return 0x00665D
+        case .sites: return 0x176471
+        case .companies: return 0x4B4E91
+        case .add: return 0x316451
+        case .applied: return 0x3B672F
+        case .achievements: return 0x775916
+        case .history: return 0x925018
+        case .check: return 0x963E6B
+        }
+    }
+
+    /// White icon marks retain contrast on light surfaces across all platforms.
+    func navigationBadgeFill(scheme: ColorScheme) -> AnyShapeStyle {
+        if scheme == .dark { return AnyShapeStyle(color.gradient) }
+        return AnyShapeStyle(PerchBrand.color(lightNavigationBadgeRGB))
+    }
+
+    /// Each page's feature color.
     var color: Color {
         switch self {
         case .today: return .orange

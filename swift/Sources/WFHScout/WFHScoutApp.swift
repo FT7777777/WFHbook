@@ -123,6 +123,7 @@ typealias SidebarItem = PerchPage
 /// Use one compact row when there is room; wrap the contextual title at narrow widths.
 struct PageHeader: View {
     let item: SidebarItem
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let f: CGFloat = TextScale.factor
@@ -131,7 +132,7 @@ struct PageHeader: View {
                 .font(.system(size: 17 * f, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 32 * f, height: 32 * f)
-                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 6 * f))
+                .background(item.navigationBadgeFill(scheme: scheme), in: RoundedRectangle(cornerRadius: 6 * f))
                 .accessibilityHidden(true)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -162,6 +163,7 @@ struct PageHeader: View {
 /// Big, easy-to-click sidebar rows: the icon in a colored rounded square, like System Settings.
 struct SidebarRow: View {
     let item: SidebarItem
+    @Environment(\.colorScheme) private var scheme
     @Environment(AppModel.self) private var model
     var body: some View {
         let f: CGFloat = TextScale.factor
@@ -171,7 +173,7 @@ struct SidebarRow: View {
                 .font(.system(size: 15 * f, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
-                .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8 * f))
+                .background(item.navigationBadgeFill(scheme: scheme), in: RoundedRectangle(cornerRadius: 8 * f))
             Text(item.navigationTitle).font(.sTitle3.weight(model.page.sidebarParent == item ? .semibold : .medium))
         }
         .padding(.vertical, 5)
@@ -406,11 +408,15 @@ extension View {
 struct GlassCard: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.solidCards) private var solid
+    @Environment(\.colorScheme) private var scheme
     @ViewBuilder
     func body(content: Content) -> some View {
-        if solid {
-            content.background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: cornerRadius))
-                .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Color.primary.opacity(0.08)))
+        if solid || scheme == .light {
+            let fill = solid ? Color(nsColor: .controlBackgroundColor) : Color.white
+            content.background(fill, in: RoundedRectangle(cornerRadius: cornerRadius))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius)
+                    .strokeBorder(Color.primary.opacity(scheme == .light ? 0.13 : 0.08))
+                    .allowsHitTesting(false))
         } else {
             glass(content)
         }
@@ -442,12 +448,11 @@ struct AppLook: ViewModifier {
     @Environment(\.colorScheme) private var scheme
     let s: ScoutSettings
     func body(content: Content) -> some View {
-        let override = perchAppearanceScheme(s.appearance, forceDark: s.backdrop == "midnight")
+        let override = perchAppearanceScheme(s.appearance)
         let accent = appAccent(s.accent, scheme: override ?? scheme)
         content
             .font(.sBody)                       // text without its own style
             .id(TextScale.set(s.textSize))      // redraw everything when the size changes
-            // Midnight black is always dark, so text stays light on black.
             .preferredColorScheme(override)
             .environment(\.solidCards, s.reduceGlass || reduceTransparency || UITest.lowGraphics)
             .accentColor(accent)
@@ -501,29 +506,26 @@ struct AppBackdrop: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.solidCards) private var solid
     var body: some View {
-        if solid { Color.clear } else if model.settings.backdrop == "soft" {
-            let o = scheme == .dark ? 0.22 : 0.14
+        if solid {
+            Color.clear
+        } else if scheme == .light {
+            LinearGradient(colors: perchLightBackdrop(model.settings.backdrop),
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .ignoresSafeArea()
+        } else if model.settings.backdrop == "soft" {
+            let o = 0.22
             LinearGradient(colors: [Color.blue.opacity(o), Color.teal.opacity(o * 0.6), Color.green.opacity(o)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
         } else if model.settings.backdrop == "midnight" {
-            // Midnight black: pure black in dark mode (a deep charcoal in light mode, so text stays readable).
-            (scheme == .dark ? Color.black : Color(red: 0.16, green: 0.17, blue: 0.19))
-                .ignoresSafeArea()
-        } else if scheme == .dark {
+            Color.black.ignoresSafeArea()
+        } else {
             // Deep ocean: very dark navy to dark teal, with faint glows so the glass has something to catch.
             ZStack {
                 LinearGradient(colors: [Color(red: 0.01, green: 0.025, blue: 0.06), Color(red: 0.01, green: 0.045, blue: 0.07), Color(red: 0.01, green: 0.06, blue: 0.055)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 RadialGradient(colors: [Color.blue.opacity(0.16), .clear], center: .topTrailing, startRadius: 0, endRadius: 560)
                 RadialGradient(colors: [Color.green.opacity(0.08), .clear], center: .bottomLeading, startRadius: 0, endRadius: 520)
-            }
-            .ignoresSafeArea()
-        } else {
-            ZStack {
-                LinearGradient(colors: [Color(red: 0.13, green: 0.25, blue: 0.45).opacity(0.55), Color.teal.opacity(0.34), Color(red: 0.05, green: 0.35, blue: 0.25).opacity(0.42)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [Color.blue.opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
             }
             .ignoresSafeArea()
         }

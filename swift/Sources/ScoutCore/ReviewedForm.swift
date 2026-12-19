@@ -1,12 +1,25 @@
+import Foundation
+
 /// Run both phases in WebKit's isolated client world. Only the reviewed
 /// control itself can receive an answer, even if the page clones its markup.
 public enum ReviewedForm {
+    /// Personal contact details may be reviewed directly from Apply, without preparing a cover note.
+    public static func contactValues(_ details: [String: String]) -> [String: String] {
+        let allowed: Set<String> = ["name", "email", "phone", "city", "linkedin", "portfolio"]
+        var values = details.filter { allowed.contains($0.key) && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        if let name = values["name"]?.split(whereSeparator: \.isWhitespace), let first = name.first {
+            values["first_name"] = String(first)
+            if name.count > 1 { values["last_name"] = name.dropFirst().joined(separator: " ") }
+        }
+        return values
+    }
+
     public static func script(values: String, plan: String = "null") -> String {
         #"""
         (() => {
           const values = \#(values), plan = \#(plan);
           const groups = {
-            name: ['full name'], first_name: ['first name','given name'], last_name: ['last name','family name','surname'], email: ['email'], phone: ['phone','telephone','mobile'],
+            name: ['full name'], first_name: ['first name','given name','firstname'], last_name: ['last name','family name','surname','lastname'], email: ['email','e mail','emailaddress'], phone: ['phone','telephone','mobile','phonenumber'],
             city: ['city','address level2'], linkedin: ['linkedin'], portfolio: ['portfolio','personal website','personal site','your website','your site'],
             tell: ['about yourself','tell us about yourself','summary'], why_company: ['why do you want to work here','why company'],
             experience_summary: ['relevant experience','describe your experience'], skills_summary: ['skills','expertise'],
@@ -26,7 +39,7 @@ public enum ReviewedForm {
             if (!e.offsetWidth || !e.offsetHeight || getComputedStyle(e).visibility !== 'visible') return;
             for (let n=e; n; n=n.parentElement) if (getComputedStyle(n).opacity === '0') return;
             const refs = attr => (e.getAttribute(attr)||'').split(/\s+/).map(id=>id && document.getElementById(id)?.textContent).filter(Boolean).join(' ');
-            const parts = [refs('aria-labelledby'),e.getAttribute('aria-label'),...Array.from(e.labels || []).map(l=>l.innerText),
+            const parts = [refs('aria-labelledby'),e.getAttribute('aria-label'),...Array.from(e.labels || []).map(l=>l.innerText || l.textContent),
               e.placeholder,e.name,e.id,e.autocomplete].filter(Boolean);
             const text = normalize(parts.join(' '));
             const context = [refs('aria-describedby'),e.getAttribute('aria-describedby'),e.closest('fieldset')?.querySelector('legend')?.innerText];
@@ -52,7 +65,8 @@ public enum ReviewedForm {
             for (const e of document.querySelectorAll('input,textarea,select')) {
               const field=inspect(e);
               if (!field) continue;
-              const id=crypto.randomUUID();
+              // getRandomValues is available on HTTP pages; randomUUID is restricted to secure contexts.
+              const id=Array.from(crypto.getRandomValues(new Uint32Array(4)), n=>n.toString(16).padStart(8,'0')).join('');
               pending.set(id,{e,stamp:field.stamp});
               preview.push({id,label:field.label,value:field.value});
             }
@@ -66,8 +80,15 @@ public enum ReviewedForm {
             if (!old) continue;
             const field=inspect(old.e);
             if (!field || field.stamp!==old.stamp || field.label!==p.label || field.value!==p.value) continue;
-            old.e.value=field.answer;
-            old.e.dispatchEvent(new Event('input',{bubbles:true}));
+            // Use the native setter instead of a framework's instance setter. This lets
+            // a controlled input observe the change when its input event bubbles.
+            const prototype = old.e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype :
+              old.e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+            const setValue = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+            if (!setValue) continue;
+            setValue.call(old.e, field.answer);
+            if (old.e.value !== field.answer) continue;
+            old.e.dispatchEvent(new Event('input',{bubbles:true,composed:true}));
             old.e.dispatchEvent(new Event('change',{bubbles:true}));
             if (old.e.value===field.answer) filled++;
           }

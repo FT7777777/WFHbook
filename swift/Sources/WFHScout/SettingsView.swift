@@ -481,8 +481,9 @@ struct AppearanceSettings: View {
             }.pickerStyle(.segmented)
             Text("Changes the size of all text in JobPerch.").font(.sCaption).foregroundStyle(.secondary)
             Picker("Background", selection: model.binding(\.backdrop)) {
-                Text("Midnight black (always dark)").tag("midnight"); Text("Deep ocean (dark)").tag("deep"); Text("Soft tint (lighter)").tag("soft")
+                Text("Soft tint").tag("soft"); Text("Ocean").tag("deep"); Text("Midnight / Frost").tag("midnight")
             }.pickerStyle(.segmented)
+            Text("Background adapts to your appearance setting.").font(.sCaption).foregroundStyle(.secondary)
             Toggle("Solid cards instead of glass", isOn: model.binding(\.reduceGlass))
             Toggle("Hide the page header while scrolling down", isOn: model.binding(\.autoHidePageHeader))
             Text("Turn off to keep page titles and navigation context visible while scrolling.").font(.sCaption).foregroundStyle(.secondary)

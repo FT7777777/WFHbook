@@ -533,9 +533,9 @@ public struct Settings: Codable, Hashable, Sendable {
     /// Text size: small, normal, large or extra large.
     public var textSize: String = "normal"
     /// Light, dark or follow the system.
-    public var appearance: String = "dark"
-    /// Background behind the pages: deep (dark ocean) or soft (light tint).
-    public var backdrop: String = "midnight"
+    public var appearance: String = "light"
+    /// Background behind the pages. It adapts to the selected appearance.
+    public var backdrop: String = "soft"
     /// Solid cards instead of glass.
     public var reduceGlass: Bool = false
     /// Colored initials badge next to each company.
@@ -725,9 +725,8 @@ public struct Settings: Codable, Hashable, Sendable {
         textSize = v(.textSize, base.textSize)
         appearance = v(.appearance, base.appearance)
         backdrop = v(.backdrop, base.backdrop)
-        // 2.0.8 makes the darker look the default once (you can switch back in Appearance).
-        if !v(.v208, false) && appearance == "system" { appearance = "dark" }
-        if !v(.v238, false) && backdrop == "deep" { backdrop = "midnight" }   // 2.3.8: Midnight black became the standard look
+        // Defaults apply only when a saved choice is absent. Older backups
+        // may predate appearance migration flags but still have an explicit choice.
         reduceGlass = v(.reduceGlass, base.reduceGlass)
         showCompanyBadges = v(.showCompanyBadges, base.showCompanyBadges)
         showStars = v(.showStars, base.showStars)

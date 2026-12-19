@@ -932,6 +932,7 @@ struct ApplicationBrowserView: View {
     @State private var omittedFields = Set<Int>()
     @State private var autofillPreviewIDs: [String] = []
     @State private var showAutofillPreview = false
+    @State private var fillAfterAutofillReview = false
     @State private var pendingAutofillJSON = ""
     @State private var pendingAutofillURL = ""
 
@@ -991,8 +992,14 @@ struct ApplicationBrowserView: View {
             showAutofillResult = true
             return
         }
+        guard let previewAddress = session.webView.url else { return }
         let script = ReviewedForm.script(values: json)
         session.webView.evaluateJavaScript(script, in: nil, in: .defaultClient) { result in
+            guard session.webView.url == previewAddress else {
+                autofillMessage = "The page changed while previewing. Preview the fields again before filling."
+                showAutofillResult = true
+                return
+            }
             guard case .success(let value) = result else {
                 if case .failure(let error) = result { autofillMessage = "Could not fill this page: \(error.localizedDescription)" }
                 showAutofillResult = true
@@ -1011,7 +1018,7 @@ struct ApplicationBrowserView: View {
             autofillPreview = valid.map { ($0.0, $0.1) }
             autofillPreviewIDs = valid.map(\.2)
             pendingAutofillJSON = json
-            pendingAutofillURL = session.webView.url?.absoluteString ?? ""
+            pendingAutofillURL = previewAddress.absoluteString
             showAutofillPreview = true
         }
     }
@@ -1689,7 +1696,11 @@ struct ApplicationBrowserView: View {
         } message: {
             Text("JobPerch will inspect blank, labeled fields and show proposed values before filling. It never submits the form. \(autofillMessage)")
         }
-        .sheet(isPresented: $showAutofillPreview) {
+        .sheet(isPresented: $showAutofillPreview, onDismiss: {
+            guard fillAfterAutofillReview else { return }
+            fillAfterAutofillReview = false
+            confirmAndFillApplication()
+        }) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Review autofill").font(.title2.bold())
                 Text("\(autofillPreview.count - omittedFields.count) of \(autofillPreview.count) selected. Turn off any answer to skip it. Nothing will be submitted.").foregroundStyle(.secondary)
@@ -1710,7 +1721,7 @@ struct ApplicationBrowserView: View {
                 HStack {
                     Button("Cancel", role: .cancel) { showAutofillPreview = false }
                     Spacer()
-                    Button("Fill these fields") { showAutofillPreview = false; confirmAndFillApplication() }
+                    Button("Fill these fields") { fillAfterAutofillReview = true; showAutofillPreview = false }
                         .buttonStyle(.borderedProminent).disabled(omittedFields.count >= autofillPreview.count)
                 }
             }.padding(20).frame(minWidth: 440, minHeight: 380)

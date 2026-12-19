@@ -23,7 +23,8 @@ public struct ResumeProfile: Codable, Equatable, Sendable {
     public init() {}
 }
 
-private let reYearRange = Rx(#"(?i)\b((?:19|20)\d{2})\s*(?:-|–|—|to)\s*(?:\w+\.?\s+)?((?:19|20)\d{2}|present|current|now|today)\b"#)
+// A numeric month (and optional day) may precede either year.
+private let reYearRange = Rx(#"(?i)\b(?:(0?[1-9]|1[0-2])/(?:(0?[1-9]|[12]\d|3[01])/)?\s*)?((?:19|20)\d{2})\s*(?:-|–|—|to)\s*(?:(0?[1-9]|1[0-2])/(?:(0?[1-9]|[12]\d|3[01])/)?\s*|\w+\.?\s+)?((?:19|20)\d{2}|present|current|now|today)\b"#)
 private let reBachelor = Rx(#"(?i)\b(bachelor'?s?|master'?s?|mba|ph\.?\s?d|doctorate|b\.\s?[as]\.|b\.?s\.? in|b\.?a\.? in|m\.?s\.? in)\b"#)
 private let reMaster = Rx(#"(?i)\b(master'?s?|mba|master of (?:science|arts|business administration)|m\.?s\.? in|m\.?a\.? in)\b"#)
 private let reDoctorate = Rx(#"(?i)\b(doctorate|doctoral degree|ph\.?\s?d\.?)\b"#)
@@ -39,7 +40,7 @@ private func words(_ s: String) -> [String] {
 
 // Generic rank and role words alone do not establish occupational similarity.
 private let genericTitleWords: Set<String> = ["specialist", "representative", "associate", "assistant", "agent", "coordinator", "manager", "senior", "junior", "lead", "advisor", "analyst", "officer", "professional", "technician", "administrator"]
-private let nonWorkHeadings: Set<String> = ["education", "skills", "technical skills", "core skills", "key skills", "certifications", "licenses", "certifications and licenses", "awards", "interests", "references", "professional summary", "summary", "objective"]
+private let nonWorkHeadings: Set<String> = ["education", "skills", "technical skills", "core skills", "key skills", "certifications", "licenses", "certifications and licenses", "awards", "interests", "references", "professional summary", "summary", "objective", "projects", "independent projects", "personal projects", "academic projects", "selected projects"]
 private let workHeadings: Set<String> = ["experience", "work experience", "professional experience", "employment", "employment history", "work history", "career history", "relevant experience", "professional history"]
 private let dutyLead = Rx(#"(?i)^\s*(?:[-•●▪*]|(?:responsible for|managed|assisted|handled|processed|provided|supported|performed|maintained|developed|coordinated|trained|answered|resolved|prepared|reviewed|created|delivered|worked|led|operated)\b)"#)
 
@@ -99,16 +100,26 @@ private struct RoleYearRange {
     let end: Int
 }
 
-private func resumeYearRanges(_ text: String, thisYear: Int) -> [RoleYearRange] {
+private func resumeYearRanges(_ text: String, thisYear: Int, thisMonth: Int, thisDay: Int) -> [RoleYearRange] {
     reYearRange.allGroups(text).compactMap { g in
-        guard let start = Int(g[1]) else { return nil }
-        let end = Int(g[2]) ?? thisYear
-        guard start <= end, start >= 1960, end <= thisYear else { return nil }
-        return RoleYearRange(start: start, end: end)
+        guard let startYear = Int(g[3]), startYear >= 1960 else { return nil }
+        let statedEndYear = Int(g[6])
+        let endYear = statedEndYear ?? thisYear
+        guard endYear <= thisYear else { return nil }
+        let startMonth = Int(g[1])
+        let endMonth = Int(g[4]) ?? (statedEndYear == nil && startMonth != nil ? thisMonth : nil)
+        let start = startYear * 12 + (startMonth ?? 1) - 1
+        let end = endYear * 12 + (endMonth ?? 1) - 1
+        let now = thisYear * 12 + thisMonth - 1
+        guard start <= end, end <= now else { return nil }
+        // Do not round an unfinished month up when the resume provides days.
+        let endDay = Int(g[5]) ?? (statedEndYear == nil && startMonth != nil ? thisDay : nil)
+        let unfinishedMonth = (Int(g[2]) ?? 1) > (endDay ?? 31) ? 1 : 0
+        return RoleYearRange(start: start, end: max(start, end - unfinishedMonth))
     }
 }
 
-/// Merge overlapping or adjacent year intervals, rather than counting
+/// Merge overlapping or adjacent month intervals, rather than counting
 /// concurrent jobs as independent years of experience.
 private func combinedRoleYears(_ ranges: [RoleYearRange]) -> Int {
     let sorted = ranges.sorted { $0.start < $1.start }
@@ -118,7 +129,7 @@ private func combinedRoleYears(_ ranges: [RoleYearRange]) -> Int {
         if range.start <= end { end = max(end, range.end) }
         else { total += end - start; start = range.start; end = range.end }
     }
-    return min(45, total + end - start)
+    return min(45, (total + end - start) / 12)
 }
 
 /// Builds a profile from a resume's text.
@@ -130,21 +141,33 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     var tw: [String: Int] = [:]
     var roleTitles: [[String]] = []
     var outsideWorkSection = false
-    let thisYear = Calendar.current.component(.year, from: now)
+    let dateParts = Calendar.current.dateComponents([.year, .month, .day], from: now)
+    let thisYear = dateParts.year ?? Calendar.current.component(.year, from: now)
+    let thisMonth = dateParts.month ?? 1
+    let thisDay = dateParts.day ?? 1
     var roleRanges: [String: [RoleYearRange]] = [:]
     var workRanges: [RoleYearRange] = []
     var pendingCategory: String?
     for raw in text.components(separatedBy: .newlines) {
         let line = raw.trimmingCharacters(in: .whitespaces)
-        let heading = line.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ": "))
+        let pipeFields = line.components(separatedBy: "|")
+        let heading = (pipeFields.first ?? line).lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ": "))
         if workHeadings.contains(heading) { outsideWorkSection = false; pendingCategory = nil; continue }
         if nonWorkHeadings.contains(heading) { outsideWorkSection = true; pendingCategory = nil; continue }
-        guard !outsideWorkSection, line.count >= 4, line.count <= 90,
+        guard !outsideWorkSection, line.count >= 4, line.count <= 170,
               !dutyLead.matches(line), !ApplicantEvidence.startsWithUnsupportedSkillClaim(line)
         else { pendingCategory = nil; continue }
-        let ranges = resumeYearRanges(line, thisYear: thisYear)
+        let ranges = resumeYearRanges(line, thisYear: thisYear, thisMonth: thisMonth, thisDay: thisDay)
+        // Only accept longer lines when a pipe-delimited heading gives a
+        // bounded title and a recognized date range.
+        guard line.count <= 90 || (pipeFields.count >= 3 && (pipeFields.first?.count ?? 0) <= 75 && !ranges.isEmpty)
+        else { pendingCategory = nil; continue }
         workRanges.append(contentsOf: ranges)
-        let head = line.components(separatedBy: CharacterSet(charactersIn: "|•·,–—(")).first ?? line
+        // A comma can be part of the title when a pipe already separates it
+        // from the employer and dates (e.g. "Advisor II, Customer Service").
+        let head = pipeFields.count > 1
+            ? (pipeFields.first ?? line)
+            : (line.components(separatedBy: CharacterSet(charactersIn: "•·,–—(")).first ?? line)
         guard let c = categorize(head, includeSenior: true) else {
             // Only associate a date-only line immediately after a recognized title.
             if let pending = pendingCategory, !ranges.isEmpty,
@@ -171,7 +194,7 @@ public func resumeProfile(_ text: String, now: Date = Date()) -> ResumeProfile {
     // Career span is still a broad estimate; exclude recognized non-work
     // sections, and store separately the duration tied to actual job titles.
     if let lo = workRanges.map(\.start).min(), let hi = workRanges.map(\.end).max() {
-        p.years = min(45, max(0, hi - lo))
+        p.years = min(45, max(0, (hi - lo) / 12))
     }
     let dated = roleRanges.mapValues(combinedRoleYears).filter { $0.value > 0 }
     if !dated.isEmpty { p.datedRoleYears = dated }

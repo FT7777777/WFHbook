@@ -20,16 +20,19 @@ public struct MobileApplicationLink: View {
     let title: String
     let isApply: Bool
     let onOpen: (() -> Void)?
+    let autofillValues: [String: String]?
     @AppStorage("jobperch.embeddedBrowser") private var embedded = true
-    @AppStorage("jobperch.webControls") private var webControls = false
+    @AppStorage("jobperch.webControls") private var webControls = true
     @AppStorage("jobperch.keepLaunchHistory") private var remember = false
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
     @AppStorage("jobperch.launchHistory") private var history = Data()
     @State private var showing = false
     @State private var privateSession = false
+    @State private var openAutofillBrowser = false
     @Environment(\.openURL) private var openURL
 
-    public init(_ title: String, url: URL, isApply: Bool = false, onOpen: (() -> Void)? = nil) {
+    public init(_ title: String, url: URL, isApply: Bool = false, autofillValues: [String: String]? = nil, onOpen: (() -> Void)? = nil) {
+        self.autofillValues = autofillValues
         self.onOpen = onOpen
         self.title = title
         self.isApply = isApply
@@ -53,6 +56,12 @@ public struct MobileApplicationLink: View {
                     .font(isApply ? .headline : nil)
             }
             .contextMenu {
+                if autofillValues != nil && (!embedded || !webControls) {
+                    Button("Open with JobPerch autofill", systemImage: "wand.and.stars") {
+                        onOpen?()
+                        openAutofillBrowser = true
+                    }
+                }
                 Button("Open in private session", systemImage: "eye.slash") {
                     onOpen?()
                     privateSession = true
@@ -73,17 +82,22 @@ public struct MobileApplicationLink: View {
                 Button("Open externally") { onOpen?(); openURL(url) }
             }
             .fullScreenCover(isPresented: $showing) {
-                if webControls { MobileWebBrowser(url: url, temporary: false) }
+                if webControls { MobileWebBrowser(url: url, temporary: false, autofillValues: autofillValues) }
                 else { ApplicationSafari(url: url).ignoresSafeArea() }
             }
-            .fullScreenCover(isPresented: $privateSession) { MobileWebBrowser(url: url, temporary: true) }
+            .fullScreenCover(isPresented: $privateSession) {
+                MobileWebBrowser(url: url, temporary: true, autofillValues: autofillValues)
+            }
+            .fullScreenCover(isPresented: $openAutofillBrowser) {
+                MobileWebBrowser(url: url, temporary: false, autofillValues: autofillValues)
+            }
         }
     }
 }
 
 public struct MobileBrowserPreferences: View {
     @AppStorage("jobperch.embeddedBrowser") private var embedded = true
-    @AppStorage("jobperch.webControls") private var webControls = false
+    @AppStorage("jobperch.webControls") private var webControls = true
     @AppStorage("jobperch.keepLaunchHistory") private var remember = false
     @AppStorage("jobperch.keepPageHistory") private var rememberPages = false
     @AppStorage("jobperch.browserBookmarks") private var bookmarks = Data()
@@ -107,7 +121,7 @@ public struct MobileBrowserPreferences: View {
                 Toggle("Open applications in JobPerch", isOn: $embedded)
                 if embedded {
                     Toggle("Use JobPerch browser controls", isOn: $webControls)
-                    Text("Adds page zoom, Find, bookmarks and site change notices. Uses a separate sign-in session from Safari. Long-press an application link for a temporary session without launch history.")
+                    Text("Adds reviewed application autofill, page zoom, Find, bookmarks and site change notices. Uses a separate sign-in session from Safari. Long-press an application link for a temporary session without launch history.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Toggle("Block selected third-party trackers in JobPerch web views", isOn: $blockTrackers)

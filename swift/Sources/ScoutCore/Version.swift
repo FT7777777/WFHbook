@@ -2,7 +2,7 @@ import Foundation
 
 public enum AppInfo {
     // Keep this value aligned with the first bundled changelog entry.
-    // Candidate validations use this file to trigger both native build workflows.
+    // Changing this file triggers both native build workflows for release candidates.
     public static let version = "2.5.183"
     public static let name = "JobPerch"
     public static let appFile = name + ".app"

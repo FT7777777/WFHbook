@@ -201,8 +201,10 @@ struct ProgressCard: View {
     private var searchControls: some View {
         HStack(spacing: 7) {
             Button { model.search() } label: {
-                Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass").font(.sHeadline)
-            }.buttonStyle(.borderedProminent).controlSize(.regular)
+                Label(model.settings.searchButtonTitle, systemImage: "magnifyingglass")
+                    .font(.system(size: 16 * TextScale.factor, weight: .semibold))
+                    .padding(.horizontal, 4).frame(minHeight: 26)
+            }.buttonStyle(.borderedProminent).controlSize(.large)
                 .tint(perchProminentAccent(model.settings.accent, scheme: scheme))
                 .help("Search with your saved options (⌘R)")
             Button { expanded.toggle() } label: {

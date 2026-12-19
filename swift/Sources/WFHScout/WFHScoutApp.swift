@@ -128,9 +128,9 @@ struct PageHeader: View {
         let f: CGFloat = TextScale.factor
         HStack(alignment: .center, spacing: 7) {
             Image(systemName: item.icon)
-                .font(.system(size: 12 * f, weight: .semibold))
+                .font(.system(size: 14 * f, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 23 * f, height: 23 * f)
+                .frame(width: 26 * f, height: 26 * f)
                 .background(item.color.gradient, in: RoundedRectangle(cornerRadius: 6 * f))
                 .accessibilityHidden(true)
             ViewThatFits(in: .horizontal) {
@@ -151,7 +151,7 @@ struct PageHeader: View {
     }
 
     private var title: some View {
-        Text(item.navigationTitle).font(.system(size: 16 * TextScale.factor, weight: .bold)).accessibilityAddTraits(.isHeader)
+        Text(item.navigationTitle).font(.system(size: 18 * TextScale.factor, weight: .bold)).accessibilityAddTraits(.isHeader)
     }
 
     private var subtitle: some View {

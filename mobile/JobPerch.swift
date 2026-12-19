@@ -318,8 +318,8 @@ private struct MobileHome: View {
                                 HStack(spacing: 8) {
                                     Image(systemName: item.icon).foregroundStyle(.white)
                                         .frame(width: 30, height: 30).background(item.color.gradient, in: RoundedRectangle(cornerRadius: 8))
-                                    Text(item.navigationTitle).font(.headline)
-                                        .fixedSize(horizontal: true, vertical: false)
+                                    Text(item.navigationTitle).font(.title3.bold())
+                                        .lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
                                         .accessibilityAddTraits(.isHeader)
                                     if width == .regular {
                                         Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -1011,8 +1011,9 @@ private struct JobsPage: View {
                 HStack(spacing: 8) {
                     if history == nil {
                         Button { model.search(model.store.settings) } label: {
-                            Text(model.state.settings.searchButtonTitle).font(.subheadline.bold()).lineLimit(2)
-                        }.buttonStyle(.borderedProminent)
+                            Text(model.state.settings.searchButtonTitle).font(.headline).lineLimit(2)
+                                .minimumScaleFactor(0.85).frame(minHeight: 28)
+                        }.buttonStyle(.borderedProminent).controlSize(.large)
                             .tint(perchProminentAccent(model.state.settings.accent, scheme: scheme))
                         Button { showingOptions = true } label: { Label("Search options", systemImage: "slider.horizontal.3") }.labelStyle(.iconOnly).buttonStyle(.borderless)
                         Button { showingHistory = true } label: { Label("History", systemImage: PerchPage.history.icon) }.labelStyle(.iconOnly).buttonStyle(.borderless)

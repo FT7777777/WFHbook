@@ -303,7 +303,9 @@ private struct MobileHome: View {
                     }
                     Button { settingsOpen = true } label: { Label("Settings", systemImage: "gearshape") }
                 }
-            }.navigationTitle("JobPerch").navigationBarTitleDisplayMode(.inline)
+            }
+            .perchReadingList(backdrop: settings.backdrop)
+            .navigationTitle("JobPerch").navigationBarTitleDisplayMode(.inline)
         } detail: {
             NavigationStack {
                 VStack(spacing: 0) {
@@ -312,6 +314,7 @@ private struct MobileHome: View {
                             .padding(.horizontal, 12).padding(.vertical, 8)
                     }
                     page(section ?? .today)
+                        .perchReadingList(backdrop: settings.backdrop)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .principal) {
@@ -800,6 +803,7 @@ private struct MobileScamPage: View {
 
 private struct MobileJobCard: View {
     @Environment(MobileModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
     let job: Job
     let percent: Int?
     let showNew: Bool
@@ -814,14 +818,15 @@ private struct MobileJobCard: View {
                 HStack(alignment: .top, spacing: 10) {
                     if settings.showCompanyBadges { CompanyBadge(name: job.company, size: settings.compactRows ? 30 : 40) }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(job.title).font(settings.compactRows ? .headline : .title3.bold()).lineLimit(settings.compactRows ? 2 : 3).accessibilityAddTraits(.isHeader)
+                        Text(job.title).font(settings.compactRows ? .headline : .title3.bold()).perchReadingText()
+                            .lineLimit(settings.compactRows ? 2 : 3).accessibilityAddTraits(.isHeader)
                         HStack {
                             Text(job.company).font(.subheadline.bold()).foregroundStyle(.tint)
                             if favorite { Image(systemName: "heart.fill").foregroundStyle(.pink) }
                             if showNew && job.isNew { PerchNewListingBadge() }
                         }
                         Text([job.workMode.rawValue, settings.showLocation ? job.location : "", settings.showPay ? job.pay : ""]
-                            .filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
+                            .filter { !$0.isEmpty }.joined(separator: " · ")).perchReadingText(secondary: true)
                         HStack {
                             if settings.showStars && job.stars > 0 { Label(job.stars.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill") }
                             if settings.showApplyTime && job.applyMins > 0 { Label("~\(job.applyMins) min", systemImage: "clock") }
@@ -866,8 +871,14 @@ private struct MobileJobCard: View {
             }
         }
         .padding(settings.compactRows ? 8 : 12)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(compared ? Color.accentColor : tint.opacity(0.32), lineWidth: compared ? 2 : 1))
+        .background(scheme == .light ? perchBookPaper : Color(uiColor: .secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 16))
+        .overlay {
+            let quiet = scheme == .light && tint == .secondary ? perchBookRule : tint.opacity(0.32)
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(compared ? Color.accentColor : quiet, lineWidth: compared ? 2 : 1)
+                .allowsHitTesting(false)
+        }
         .accessibilityAddTraits(compared ? .isSelected : [])
     }
 }
@@ -1100,6 +1111,7 @@ private struct JobsPage: View {
                 }
             }
         }
+        .perchReadingList(backdrop: model.state.settings.backdrop)
         .searchable(text: $query, prompt: "Try is:new has:pay -is:expired")
         .searchSuggestions {
             if let suggestionIndex, indexedRevision == request.revision {
@@ -1368,14 +1380,14 @@ private struct JobPage: View {
         List {
             Section {
                 if job.isNew && model.results.contains(where: { $0.id == job.id && $0.isNew }) { PerchNewListingBadge() }
-                Text(job.title).font(.title2.bold())
+                Text(job.title).font(.title2.bold()).perchReadingText()
                 Text(job.company).font(.headline).foregroundStyle(.teal)
                 Text([job.workMode.rawValue, job.location, job.pay].filter { !$0.isEmpty }.joined(separator: " · "))
                 if !job.scope.isEmpty && job.scope != job.location {
                     Label(job.scope, systemImage: "map").font(.subheadline)
                 }
                 if let url = URL(string: job.applyURL), applicationBrowserURLAllowed(url) {
-                    Text("\(job.company) · \(url.host ?? job.company)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(job.company) · \(url.host ?? job.company)").font(.subheadline).perchReadingText(secondary: true)
                 VStack(spacing: 8) {
                     MobileApplicationLink("Apply", url: url, isApply: true,
                                           autofillValues: ReviewedForm.contactValues(model.state.settings.myDetails))
@@ -1426,10 +1438,11 @@ private struct JobPage: View {
             }
             if let hint = ghostHint(job) { Text(hint).foregroundStyle(.secondary) }
             Section("About the role") {
-                Text(job.summary.isEmpty ? job.snippet : job.summary)
+                Text(job.summary.isEmpty ? job.snippet : job.summary).perchReadingText()
                 ForEach(job.asks, id: \.self) { Text($0) }
             }
         }
+        .perchReadingList(backdrop: model.state.settings.backdrop)
         .navigationTitle("Job details")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing) {
@@ -1593,6 +1606,11 @@ private struct ProfilePage: View {
                 }
                 Picker("Appearance", selection: setting(\.appearance)) {
                     ForEach(["system","light","dark"], id: \.self) { Text($0.capitalized).tag($0) }
+                }
+                Picker("Light background", selection: setting(\.backdrop)) {
+                    Text("Paper white").tag("soft")
+                    Text("Ocean").tag("deep")
+                    Text("Frost").tag("midnight")
                 }
                 Picker("Accent", selection: setting(\.accent)) {
                     ForEach(perchAccentOptions, id: \.self) { Text(perchAccentName($0)).tag($0) }

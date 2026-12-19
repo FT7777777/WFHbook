@@ -30,13 +30,72 @@ public func perchAppearanceScheme(_ appearance: String) -> ColorScheme? {
     }
 }
 
+/// A neutral reading surface with separate primary and secondary text inks.
+enum PerchBookPalette {
+    static let paper: UInt32 = 0xFFFFFF
+    static let ink: UInt32 = 0x202523
+    static let secondaryInk: UInt32 = 0x495451
+    static let rule: UInt32 = 0xDDE3E0
+}
+
+public var perchBookPaper: Color { PerchBrand.color(PerchBookPalette.paper) }
+public var perchBookRule: Color { PerchBrand.color(PerchBookPalette.rule) }
+
+/// "soft" is the historical key for the default appearance background.
+public func perchUsesBookPaper(_ backdrop: String) -> Bool {
+    backdrop != "deep" && backdrop != "midnight"
+}
+
+public extension View {
+    /// Applies only to reading text, not tint, links or semantic status colors.
+    func perchReadingText(secondary: Bool = false) -> some View {
+        modifier(PerchReadingInk(secondary: secondary))
+    }
+
+    /// Hide the native List/ScrollView background in Light so the page color
+    /// is visible. Dark keeps its original system surfaces.
+    func perchReadingList(backdrop: String) -> some View {
+        modifier(PerchReadingList(backdrop: backdrop))
+    }
+}
+
+private struct PerchReadingInk: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    let secondary: Bool
+
+    func body(content: Content) -> some View {
+        let lightInk = PerchBrand.color(secondary ? PerchBookPalette.secondaryInk : PerchBookPalette.ink)
+        content.foregroundStyle(scheme == .light ? lightInk : (secondary ? Color.secondary : Color.primary))
+    }
+}
+
+private struct PerchReadingList: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    let backdrop: String
+
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(scheme == .light ? .hidden : .automatic)
+            .background {
+                if scheme == .light {
+                    if perchUsesBookPaper(backdrop) {
+                        perchBookPaper.ignoresSafeArea()
+                    } else {
+                        LinearGradient(colors: perchLightBackdrop(backdrop),
+                                       startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea()
+                    }
+                }
+            }
+    }
+}
+
 /// Quiet light canvases keep chrome and cards distinct without coloring text.
 public func perchLightBackdrop(_ backdrop: String) -> [Color] {
     let shades: [UInt32]
     switch backdrop {
     case "midnight": shades = [0xF9FAFB, 0xEEF1F4]
     case "deep": shades = [0xF5FAFC, 0xE6F2F3]
-    default: shades = [0xFBFDFB, 0xEFF7F3]
+    default: shades = [PerchBookPalette.paper, PerchBookPalette.paper]
     }
     return shades.map(PerchBrand.color)
 }

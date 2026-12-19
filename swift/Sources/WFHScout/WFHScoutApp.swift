@@ -156,7 +156,7 @@ struct PageHeader: View {
     }
 
     private var subtitle: some View {
-        Text(item.subtitle).font(.sCaption).foregroundStyle(.secondary)
+        Text(item.subtitle).font(.sCaption).perchReadingText(secondary: true)
     }
 }
 
@@ -230,6 +230,7 @@ struct ContentView: View {
                 }
             }
         }
+        .perchReadingList(backdrop: model.settings.backdrop)
         .environment(\.sidebarRowSize, .large)
         .onAppear {
             guard !startApplied else { return }
@@ -412,10 +413,10 @@ struct GlassCard: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if solid || scheme == .light {
-            let fill = solid ? Color(nsColor: .controlBackgroundColor) : Color.white
+            let fill = scheme == .light ? perchBookPaper : Color(nsColor: .controlBackgroundColor)
             content.background(fill, in: RoundedRectangle(cornerRadius: cornerRadius))
                 .overlay(RoundedRectangle(cornerRadius: cornerRadius)
-                    .strokeBorder(Color.primary.opacity(scheme == .light ? 0.13 : 0.08))
+                    .strokeBorder(scheme == .light ? perchBookRule : Color.primary.opacity(0.08))
                     .allowsHitTesting(false))
         } else {
             glass(content)
@@ -506,7 +507,9 @@ struct AppBackdrop: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.solidCards) private var solid
     var body: some View {
-        if solid {
+        if scheme == .light && perchUsesBookPaper(model.settings.backdrop) {
+            perchBookPaper.ignoresSafeArea()
+        } else if solid {
             Color.clear
         } else if scheme == .light {
             LinearGradient(colors: perchLightBackdrop(model.settings.backdrop),

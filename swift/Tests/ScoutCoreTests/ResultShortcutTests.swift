@@ -2,6 +2,14 @@ import XCTest
 @testable import ScoutCore
 
 final class ResultShortcutTests: XCTestCase {
+    func testCombinePinsKeepsPhrasesAndRejectsOpposites() {
+        let query = #"has:pay title:"member support"|"claims analyst""#
+        XCTAssertEqual(ResultShortcut.combining(query, with: "HAS:PAY posted:7d"), query + " posted:7d")
+        XCTAssertNil(ResultShortcut.combining(query, with: "-has:pay"))
+        XCTAssertNil(ResultShortcut.combining(query, with: query))
+        XCTAssertNil(ResultShortcut.combining(query, with: "title:"))
+    }
+
     func testQuerySpacingPreservesQuotedPhrasesAndCase() {
         XCTAssertEqual(normalizedSearchQuerySpacing("  title:Billing\t  has:pay \n"), "title:Billing has:pay")
         XCTAssertEqual(normalizedSearchQuerySpacing(#" title:"member  support"   company:"Acme  Corp" "#),

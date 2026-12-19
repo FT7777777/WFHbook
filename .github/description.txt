@@ -1,1 +1,1 @@
-Find jobs, compare résumé matches and track applications in SwiftUI. Review browser autofill one field at a time. Download for Mac or build for iPhone and iPad from source.
+Search jobs and combine pinned filters, compare saved searches, review browser autofill and earn shortlist badges. Download JobPerch for Mac or build for iPhone and iPad from source.

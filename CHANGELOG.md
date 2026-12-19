@@ -2,6 +2,11 @@
 
 Every version installs itself automatically. To install fresh, download the latest DMG from the [README](README.md#install).
 
+## 2.5.183 — Dec 19, 2026
+- Combine pinned searches with live or saved results. See how many pins you have used, skip repeated filters and prevent direct opposites.
+- Rank adjacent words in job links above scattered matches and skip text processing when the browser address query is blank.
+- Earn three shortlist badges for reviewing saved searches and saving jobs on Mac, iPhone and iPad.
+
 ## 2.5.182 — Dec 19, 2026
 - Choose individual answers in the autofill preview on Mac, iPhone and iPad. Fill multiline answers, cover notes and numeric years of experience.
 - Skip changed or replaced fields and recheck dropdown choices before filling. Applications stay under your control.

@@ -24,7 +24,11 @@
   <img alt="Free" src="https://img.shields.io/badge/price-free-15803d">
 </p>
 
-**Search help: Use the question-mark button beside result search for operator syntax and examples. Choosing a sample applies it to the current results without starting a network search. The same guide is available on Mac, iPhone and iPad.
+**Search help:** Use the question-mark button beside result search for operator syntax and examples. Choosing a sample applies it to the current results without starting a network search. The same guide is available on Mac, iPhone and iPad.
+
+**Combine pinned searches** on Mac, iPhone and iPad. In Search shortcuts, choose **Add a pinned search to current filters** to refine live or saved results. For example, add `has:pay posted:7d` to `title:claims has:pay` to keep the role and add only the date filter. Direct opposites such as `has:pay` and `-has:pay` disable the combination. Use **Restore previous search** to undo it.
+
+Browser suggestions favor adjacent words in job links such as `customer-support` over scattered matches of the same priority. Earn First Shortlist, Shortlist Routine and Shortlist Specialist by using **Save and review** and saving individual jobs 1, 3 and 10 times each.
 
 **Search shortcuts:** Combine shortcuts with your current query from results or a saved search. Up to 50 pins are kept on the device; when the list is full, choose whether to replace the oldest pin. Work setup shortcuts can show hybrid or in-office listings that state both pay and location. See the [changelog](CHANGELOG.md) for the latest changes. Saved results reflect the time of the search, not current availability.
 

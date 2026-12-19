@@ -34,17 +34,21 @@ public func browserAddressSuggestions(query: String, bookmarks: [BrowserBookmark
     // components in relevance, so a matching career-page path can rank first.
     func relevance(_ address: String, title: String?, validated: Bool = false) -> Int? {
         guard let url = URL(string: address), validated || browserHistoryAddress(url) == address else { return nil }
-        let full = normalized(address.removingPercentEncoding ?? address)
-        let name = normalized(title ?? (url.host ?? address))
-        guard terms.allSatisfy({ full.contains($0) || name.contains($0) }) else { return nil }
         guard !phrase.isEmpty else { return 0 }
+        let full = normalized(address.removingPercentEncoding ?? address)
         let host = normalized(url.host ?? "")
+        let name = title.map(normalized) ?? host
+        guard terms.allSatisfy({ full.contains($0) || name.contains($0) }) else { return nil }
         let path = normalized(url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
         let primary = [name, host, full]
         if primary.contains(phrase) { return 0 }
         if primary.contains(where: { $0.hasPrefix(phrase) }) { return 1 }
         if path == phrase { return 2 }
-        return path.hasPrefix(phrase) ? 3 : 4
+        if path.hasPrefix(phrase) { return 3 }
+        guard terms.count > 1 else { return 5 }
+        // Match whole words across common job-board slug separators.
+        let words = path.split { "/-_ ".contains($0) }.joined(separator: " ")
+        return (" " + words + " ").contains(" " + phrase + " ") ? 4 : 5
     }
     var seen = Set<String>()
     var result: [BrowserAddressSuggestion] = []

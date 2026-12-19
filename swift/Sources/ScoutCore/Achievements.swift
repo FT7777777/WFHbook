@@ -538,6 +538,10 @@ private let allDefs: [Def] = {
                 names: ["Search Reviewer", "Pattern Finder", "Archive Analyst", "Archive Expert"],
                 { "Review at least \($0) newly saved searches and export at least \($0) comparisons" },
                 { min($0.counters[Counter.quickArchiveReviews] ?? 0, $0.counters[Counter.comparisonExports] ?? 0) })
+    d += family("reviewandsave", "Your setup", "bookmark.circle", [1, 3, 10],
+                names: ["First Shortlist", "Shortlist Routine", "Shortlist Specialist"],
+                { "Save and review searches and save jobs (\($0) of each)" },
+                { min($0.counters[Counter.quickArchiveReviews] ?? 0, $0.counters[Counter.saved] ?? 0) })
     d += family("searchshortlist", "Searching", "magnifyingglass.circle", [1, 3, 7],
                 names: ["Search to Shortlist", "Shortlist Builder", "Focused Explorer"],
                 { "Complete at least \($0) searches and save at least \($0) search snapshots" },

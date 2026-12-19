@@ -121,12 +121,28 @@ struct ResultShortcut: Identifiable, Sendable {
 
     /// Join independent clauses without altering the existing query's quoted phrases or OR terms.
     func appending(to current: String) -> String? {
-        guard Self.canCombine(with: current) else { return nil }
+        Self.combining(current, with: query)
+    }
+
+    static func combining(_ current: String, with extra: String) -> String? {
+        guard canCombine(with: current), canCombine(with: extra) else { return nil }
+        func clauses(_ text: String) -> [String] {
+            var quoted = false
+            return text.split { character in
+                if character == "\"" { quoted.toggle() }
+                return !quoted && character.isWhitespace
+            }.map(String.init)
+        }
         let typed = current.trimmingCharacters(in: .whitespacesAndNewlines)
-        let existing = normalizedSearchQuerySpacing(typed).lowercased()
-        let shortcut = normalizedSearchQuerySpacing(query).lowercased()
-        guard existing != shortcut, !existing.hasSuffix(" " + shortcut) else { return nil }
-        return typed + " " + query
+        var seen = Set(clauses(typed).map { $0.lowercased() })
+        var additions: [String] = []
+        for clause in clauses(extra) {
+            let key = clause.lowercased()
+            let opposite = key.hasPrefix("-") ? String(key.dropFirst()) : "-" + key
+            guard !seen.contains(opposite) else { return nil }
+            if seen.insert(key).inserted { additions.append(clause) }
+        }
+        return additions.isEmpty ? nil : typed + " " + additions.joined(separator: " ")
     }
 
     static let examples: [ResultShortcut] = [
@@ -244,9 +260,21 @@ public struct SearchShortcutsMenu: View {
                 } label: { Label("Restore previous search", systemImage: "arrow.uturn.backward") }
             }
             if !pins.queries.isEmpty {
-                Section("Pinned on this device · up to \(PinnedQueries.maximumSavedQueries)") {
+                Section("Pinned on this device · \(pins.queries.count) of \(PinnedQueries.maximumSavedQueries)") {
                     ForEach(pins.queries, id: \.self) { text in
                         Button { select(text) } label: { Text(verbatim: text) }
+                    }
+                    if ResultShortcut.canCombine(with: current) {
+                        Menu("Add a pinned search to current filters") {
+                            ForEach(pins.queries, id: \.self) { text in
+                                Button {
+                                    if let combined = ResultShortcut.combining(current, with: text) {
+                                        select(combined)
+                                    }
+                                } label: { Text(verbatim: text) }
+                                .disabled(ResultShortcut.combining(current, with: text) == nil)
+                            }
+                        }
                     }
                     Menu("Edit a pinned search") {
                         ForEach(pins.queries, id: \.self) { text in

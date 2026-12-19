@@ -2,6 +2,14 @@ import XCTest
 @testable import ScoutCore
 
 final class BrowserAddressSuggestionTests: XCTestCase {
+    func testJobSlugPhraseRanksAboveScatteredWords() {
+        let now = Date()
+        let phrase = BrowserHistoryEntry(url: "https://example.com/jobs/customer-support", visited: now.addingTimeInterval(-60))
+        let scattered = BrowserHistoryEntry(url: "https://example.org/customer/team/support", visited: now)
+        let matches = browserAddressSuggestions(query: "customer support", bookmarks: [], history: [scattered, phrase], now: now)
+        XCTAssertEqual(matches.map(\.url), [phrase.url, scattered.url])
+    }
+
     func testDecodedPathPrefixRanksBeforeIncidentalSubstringAndSkipsDuplicateHistory() {
         let now = Date()
         let exact = BrowserHistoryEntry(url: "https://example.com/r%C3%A9sum%C3%A9", visited: now.addingTimeInterval(-100))
